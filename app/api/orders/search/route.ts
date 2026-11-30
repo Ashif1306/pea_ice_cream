@@ -5,6 +5,8 @@ import { generateGuestToken } from "@/lib/supabase/guest-token";
 import fs from "fs";
 import path from "path";
 
+export const dynamic = "force-dynamic";
+
 const ORDERS_FILE = path.join(process.cwd(), "data", "orders.json");
 
 function readFallbackOrders(): any[] {

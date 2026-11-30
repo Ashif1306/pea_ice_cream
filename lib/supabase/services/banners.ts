@@ -94,19 +94,21 @@ export async function fetchActiveBanners(): Promise<BannerSlide[]> {
     }
   }
 
-  // Fallback to local banners.json or INITIAL_BANNERS
-  try {
-    const fs = await import("fs");
-    const path = await import("path");
-    const file = path.default.join(process.cwd(), "data", "banners.json");
-    if (fs.existsSync(file)) {
-      const raw = fs.readFileSync(file, "utf-8");
-      const list = JSON.parse(raw);
-      if (Array.isArray(list) && list.length > 0) {
-        return list.filter((b: any) => b.isActive);
+  // Fallback to local banners.json (server-only) or INITIAL_BANNERS
+  if (typeof window === "undefined") {
+    try {
+      const fs = await import("fs");
+      const path = await import("path");
+      const file = path.default.join(process.cwd(), "data", "banners.json");
+      if (fs.existsSync(file)) {
+        const raw = fs.readFileSync(file, "utf-8");
+        const list = JSON.parse(raw);
+        if (Array.isArray(list) && list.length > 0) {
+          return list.filter((b: any) => b.isActive);
+        }
       }
-    }
-  } catch {}
+    } catch {}
+  }
 
   return INITIAL_BANNERS;
 }
