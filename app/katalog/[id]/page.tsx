@@ -569,28 +569,30 @@ export default function ProductDetailPage() {
                       </div>
 
                       {doubleCupFlavorChoices.length > 0 ? (
-                        <div className="flex flex-wrap gap-2 max-h-48 overflow-y-auto py-0.5">
-                          {doubleCupFlavorChoices.map((fl) => {
-                            const isSelected = secondFlavorName === fl.name;
-                            const isOut = fl.isAvailable === false;
-                            return (
-                              <button
+                        <div>
+                          <label
+                            htmlFor="double-cup-second-flavor"
+                            className="block text-[11px] font-bold text-brand-dark-blue font-nunito mb-1.5"
+                          >
+                            Pilih Rasa Ke-2:
+                          </label>
+                          <select
+                            id="double-cup-second-flavor"
+                            value={secondFlavorName}
+                            onChange={(e) => setSecondFlavorName(e.target.value)}
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-pink-200 bg-white text-xs sm:text-sm font-bold font-nunito text-brand-dark-blue focus:outline-none focus:border-brand-pink focus:ring-2 focus:ring-brand-pink/20 shadow-xs cursor-pointer"
+                          >
+                            <option value="">-- Pilih Rasa Kedua --</option>
+                            {doubleCupFlavorChoices.map((fl) => (
+                              <option
                                 key={fl.id}
-                                type="button"
-                                disabled={isOut}
-                                onClick={() => setSecondFlavorName(fl.name)}
-                                className={`px-3 py-1.5 rounded-full text-xs font-bold font-nunito transition-all border ${
-                                  isSelected
-                                    ? "bg-brand-pink text-white border-brand-pink shadow-xs"
-                                    : isOut
-                                    ? "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed line-through"
-                                    : "bg-white text-brand-dark-blue border-pink-200 hover:border-brand-pink hover:bg-pink-50"
-                                }`}
+                                value={fl.name}
+                                disabled={fl.isAvailable === false}
                               >
-                                {fl.name}
-                              </button>
-                            );
-                          })}
+                                {fl.name}{fl.isAvailable === false ? " (Stok Habis)" : ""}
+                              </option>
+                            ))}
+                          </select>
                         </div>
                       ) : (
                         <p className="text-xs text-amber-700 font-nunito">
