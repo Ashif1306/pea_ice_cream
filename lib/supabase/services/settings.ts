@@ -25,7 +25,7 @@ export const DEFAULT_STORE_PROFILE: StoreProfileData = {
   tagline2: "homemade ice cream",
   tagline3: "sehat tanpa pengawet",
   description: "Es krim artisan premium dengan cita rasa lokal dan internasional. Homemade ice cream Makassar.",
-  whatsappNumber: "081234567890",
+  whatsappNumber: "+62 813-5561-1666",
   whatsappMessage: "Halo Pea Ice Cream, saya ingin bertanya tentang menu es krim dan pemesanan.",
   instagram: "@pea.icecream",
   tiktok: "@pea.icecream",
@@ -42,7 +42,7 @@ export function getWhatsAppLink(phone: string, message?: string): string {
     cleaned = "62" + cleaned.slice(1);
   }
   const text = message?.trim() ? `?text=${encodeURIComponent(message.trim())}` : "";
-  return `https://wa.me/${cleaned || "6281234567890"}${text}`;
+  return `https://wa.me/${cleaned || "6281355611666"}${text}`;
 }
 
 export function getInstagramLink(handle: string): string {

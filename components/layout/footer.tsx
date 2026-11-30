@@ -13,6 +13,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   StoreProfileData,
+  DEFAULT_STORE_PROFILE,
   getStoredStoreProfile,
   fetchStoreProfile,
   getWhatsAppLink,
@@ -21,6 +22,7 @@ import {
 } from "@/lib/supabase/services/settings";
 import {
   OutletLocation,
+  DEFAULT_OUTLETS,
   getStoredOutlets,
   getOutletStatus,
 } from "@/lib/outlets-data";
@@ -76,10 +78,14 @@ export function Footer() {
   const pathname = usePathname();
   const year = new Date().getFullYear();
 
-  const [profile, setProfile] = useState<StoreProfileData>(() => getStoredStoreProfile());
-  const [outlets, setOutlets] = useState<OutletLocation[]>(() => getStoredOutlets());
+  const [profile, setProfile] = useState<StoreProfileData>(DEFAULT_STORE_PROFILE);
+  const [outlets, setOutlets] = useState<OutletLocation[]>(DEFAULT_OUTLETS);
 
   useEffect(() => {
+    // Synchronize stored profile & outlets on mount
+    setProfile(getStoredStoreProfile());
+    setOutlets(getStoredOutlets());
+
     // 1. Initial async load from server API
     fetchStoreProfile().then((data) => {
       if (data) setProfile(data);
@@ -146,16 +152,16 @@ export function Footer() {
                 />
               </div>
               <div className="flex flex-col">
-                <span className="font-fredoka text-xl text-gradient-pink font-semibold leading-tight">
+                <span suppressHydrationWarning className="font-fredoka text-xl text-gradient-pink font-semibold leading-tight">
                   {profile.businessName || "pea ice cream"}
                 </span>
-                <span className="text-[11px] text-brand-dark-blue/70 font-nunito font-semibold tracking-wide">
+                <span suppressHydrationWarning className="text-[11px] text-brand-dark-blue/70 font-nunito font-semibold tracking-wide">
                   {profile.tagline1} • {profile.tagline2}
                 </span>
               </div>
             </Link>
 
-            <p className="text-xs sm:text-sm text-slate-500 font-nunito leading-relaxed">
+            <p suppressHydrationWarning className="text-xs sm:text-sm text-slate-500 font-nunito leading-relaxed">
               {profile.description ||
                 "Es krim artisan premium buatan tangan di Makassar. Menghadirkan rasa manis pas yang segar dan sehat untuk keluarga tercinta."}
             </p>
@@ -325,8 +331,11 @@ export function Footer() {
               <p className="text-[11px] text-slate-500 font-nunito leading-snug">
                 Pesan langsung atau tanya ketersediaan stok rasa via WhatsApp admin kami:
               </p>
-              <span className="font-fredoka text-base text-emerald-700 tracking-wide font-medium">
-                {profile.whatsappNumber || "081234567890"}
+              <span
+                suppressHydrationWarning
+                className="font-fredoka text-base text-emerald-700 tracking-wide font-medium"
+              >
+                {profile.whatsappNumber || "+62 813-5561-1666"}
               </span>
 
               <a
