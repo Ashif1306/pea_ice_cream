@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import {
   ChevronLeft,
+  ChevronRight,
   Plus,
   Minus,
   ShoppingBag,
@@ -35,6 +36,7 @@ export default function ProductDetailPage() {
   const [quantity, setQuantity] = useState<number>(1);
   const [notes, setNotes] = useState<string>("");
   const [isSuccessModal, setIsSuccessModal] = useState<boolean>(false);
+  const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
 
   // Single checklist of chosen flavor IDs
   const [checkedFlavorIds, setCheckedFlavorIds] = useState<string[]>([]);
@@ -251,21 +253,55 @@ export default function ProductDetailPage() {
         </div>
 
         <div className="bg-white rounded-3xl border border-pink-100 shadow-sm overflow-hidden grid grid-cols-1 md:grid-cols-2">
-          {/* ─── Left Column: Product Image & Badges ────────────────── */}
-          <div className="relative w-full bg-gradient-to-b from-pink-50/80 via-white to-pink-50/50 p-4 sm:p-6 flex items-center justify-center">
-            <div className="relative w-full h-[280px] sm:h-[350px] md:h-[400px] rounded-2xl overflow-hidden flex items-center justify-center">
+          {/* ─── Left Column: Product Image Gallery & Badges ────────── */}
+          <div className="relative w-full bg-gradient-to-b from-pink-50/80 via-white to-pink-50/50 p-4 sm:p-6 flex flex-col items-center justify-center gap-3">
+            <div className="relative w-full h-[280px] sm:h-[350px] md:h-[400px] rounded-2xl overflow-hidden flex items-center justify-center group">
               <Image
-                src={product.images[0] || "/placeholder-ice-cream.jpg"}
-                alt={product.name}
+                src={product.images?.[activeImageIndex] || product.images?.[0] || "/placeholder-ice-cream.jpg"}
+                alt={`${product.name} - foto ${activeImageIndex + 1}`}
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-contain p-2 sm:p-4 drop-shadow-md"
+                className="object-contain p-2 sm:p-4 drop-shadow-md transition-all duration-300"
                 priority
               />
               {product.isBestseller && (
                 <span className="absolute top-3 left-3 bg-gradient-to-r from-brand-pink to-brand-pink-light text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm">
                   Favorit Makassar
                 </span>
+              )}
+
+              {product.images && product.images.length > 1 && (
+                <>
+                  <span className="absolute top-3 right-3 bg-black/50 backdrop-blur-xs text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                    {activeImageIndex + 1} / {product.images.length}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveImageIndex((prev) =>
+                        prev === 0 ? product.images.length - 1 : prev - 1
+                      )
+                    }
+                    className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-brand-dark-blue shadow-md flex items-center justify-center transition-all active:scale-95"
+                    aria-label="Foto sebelumnya"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveImageIndex((prev) =>
+                        prev === product.images.length - 1 ? 0 : prev + 1
+                      )
+                    }
+                    className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-brand-dark-blue shadow-md flex items-center justify-center transition-all active:scale-95"
+                    aria-label="Foto berikutnya"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </>
               )}
 
               {isMixEnabled && (
@@ -277,6 +313,33 @@ export default function ProductDetailPage() {
                 </span>
               )}
             </div>
+
+            {/* Thumbnail Switcher */}
+            {product.images && product.images.length > 1 && (
+              <div className="flex items-center gap-2 overflow-x-auto max-w-full py-1 px-1 scrollbar-none">
+                {product.images.map((imgUrl, idx) => (
+                  <button
+                    key={`${imgUrl}-${idx}`}
+                    type="button"
+                    onClick={() => setActiveImageIndex(idx)}
+                    className={`relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden flex-shrink-0 border-2 transition-all bg-white ${
+                      idx === activeImageIndex
+                        ? "border-brand-pink ring-2 ring-brand-pink/25 scale-105"
+                        : "border-pink-100 opacity-70 hover:opacity-100"
+                    }`}
+                    aria-label={`Lihat foto ${idx + 1}`}
+                  >
+                    <Image
+                      src={imgUrl}
+                      alt={`${product.name} thumbnail ${idx + 1}`}
+                      fill
+                      sizes="64px"
+                      className="object-contain p-1"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* ─── Right Column: Product Detail & Selection Form ──────── */}

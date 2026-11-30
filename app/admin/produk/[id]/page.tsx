@@ -46,7 +46,8 @@ export default function AdminEditProdukPage() {
   const [description, setDescription] = useState("");
   const [basePrice, setBasePrice] = useState(15000);
   const [allergensText, setAllergensText] = useState("susu, telur");
-  const [imageUrl, setImageUrl] = useState("/placeholder-ice-cream.jpg");
+  const [images, setImages] = useState<string[]>([]);
+  const [newImageUrl, setNewImageUrl] = useState("");
   const [isAvailable, setIsAvailable] = useState(true);
 
   // ─── 2. Mix Flavor Configuration State ────────────────────────────────────
@@ -99,7 +100,10 @@ export default function AdminEditProdukPage() {
             setDescription(prod.description);
             setBasePrice(prod.basePrice || 15000);
             setAllergensText((prod.allergens || []).join(", "));
-            setImageUrl(prod.images?.[0] || "/placeholder-ice-cream.jpg");
+            const loadedImages = (prod.images || []).filter(
+              (img) => img && img.trim() !== "" && img !== "/placeholder-ice-cream.jpg"
+            );
+            setImages(loadedImages);
             setIsAvailable(prod.isAvailable !== false);
 
             const mixActive = Boolean(prod.isMixEnabled ?? prod.hasFlavorSelection);
@@ -163,34 +167,60 @@ export default function AdminEditProdukPage() {
     }));
   };
 
-  // Upload image handler
+  // Upload image handler (supports single or multiple files at once)
   const handleUploadImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
 
     setIsUploading(true);
     setErrorMessage("");
 
-    const formData = new FormData();
-    formData.append("file", file);
-
+    const uploadedUrls: string[] = [];
     try {
-      const res = await fetch("/api/admin/upload", {
-        method: "POST",
-        body: formData,
-      });
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || "Gagal mengunggah foto.");
+      for (const file of files) {
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const res = await fetch("/api/admin/upload", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || `Gagal mengunggah ${file.name}`);
+        }
+        uploadedUrls.push(data.url);
       }
-      setImageUrl(data.url);
-      setSavedNotice("Foto produk berhasil diunggah!");
+
+      setImages((prev) => [...prev, ...uploadedUrls]);
+      setSavedNotice(`${uploadedUrls.length} foto produk berhasil diunggah!`);
       setTimeout(() => setSavedNotice(""), 3000);
     } catch (err: any) {
       setErrorMessage(`Upload gagal: ${err.message}`);
     } finally {
       setIsUploading(false);
+      e.target.value = "";
     }
+  };
+
+  const handleAddImageUrl = () => {
+    const trimmed = newImageUrl.trim();
+    if (!trimmed) return;
+    setImages((prev) => [...prev, trimmed]);
+    setNewImageUrl("");
+  };
+
+  const handleRemoveImage = (index: number) => {
+    setImages((prev) => prev.filter((_, idx) => idx !== index));
+  };
+
+  const handleSetPrimaryImage = (index: number) => {
+    if (index === 0) return;
+    setImages((prev) => {
+      const next = [...prev];
+      const [selected] = next.splice(index, 1);
+      return [selected, ...next];
+    });
   };
 
   // List of currently enabled flavors
@@ -300,7 +330,7 @@ export default function AdminEditProdukPage() {
       sizes: [
         { size: "small" as CupSize, price: basePrice, allowMixFlavors: maxFlavorCount > 1 },
       ],
-      images: [imageUrl],
+      images: images.length > 0 ? images : ["/placeholder-ice-cream.jpg"],
       isAvailable,
       basePrice,
       isMixEnabled,
@@ -849,46 +879,116 @@ export default function AdminEditProdukPage() {
           </div>
         </div>
 
-        {/* ─── 4. Foto Produk ───────────────────────────────────────── */}
-        <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
-          <h2 className="font-fredoka text-base text-brand-dark-blue flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-brand-pink" />
-            <span>4. Foto Produk</span>
-          </h2>
+        {/* ─── 4. Foto Produk (Multi-Gambar) ────────────────────────── */}
+        <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 className="font-fredoka text-base text-brand-dark-blue flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-brand-pink" />
+                <span>4. Foto Produk ({images.length} foto)</span>
+              </h2>
+              <p className="text-[11px] text-slate-400 font-nunito mt-0.5">
+                Anda dapat mengunggah lebih dari 1 foto produk. Foto pertama akan tampil sebagai foto utama di katalog.
+              </p>
+            </div>
 
-          <div className="flex flex-col sm:flex-row items-center gap-4">
-            <div className="w-24 h-24 rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 flex-shrink-0 relative">
-              <img
-                src={imageUrl}
-                alt="Pratinjau foto produk"
-                className="w-full h-full object-cover"
-                style={{ width: "96px", height: "96px", objectFit: "cover" }}
-              />
-            </div>
-            <div className="flex-1 space-y-2">
-              <div className="flex items-center gap-2">
-                <label className="cursor-pointer px-4 py-2 rounded-xl bg-pink-50 hover:bg-pink-100 text-brand-pink text-xs font-bold font-nunito border border-pink-200 flex items-center gap-2 transition-colors">
-                  <Upload className="w-4 h-4" />
-                  <span>{isUploading ? "Mengunggah..." : "Unggah Foto Produk"}</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    disabled={isUploading}
-                    onChange={handleUploadImage}
-                  />
-                </label>
-                <span className="text-[10px] text-slate-400">JPG, PNG, WebP (Maks. 5MB)</span>
-              </div>
+            <label className="cursor-pointer px-4 py-2 rounded-xl bg-pink-50 hover:bg-pink-100 text-brand-pink text-xs font-bold font-nunito border border-pink-200 flex items-center gap-2 transition-colors self-start sm:self-auto">
+              <Upload className="w-4 h-4" />
+              <span>{isUploading ? "Mengunggah..." : "+ Tambah Foto Produk"}</span>
               <input
-                type="text"
-                placeholder="Atau URL foto produk..."
-                value={imageUrl}
-                onChange={(e) => setImageUrl(e.target.value)}
-                className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-slate-600 focus:outline-none focus:border-brand-pink bg-white"
+                type="file"
+                accept="image/*"
+                multiple
+                className="hidden"
+                disabled={isUploading}
+                onChange={handleUploadImage}
               />
-            </div>
+            </label>
           </div>
+
+          {/* Grid Galeri Foto Produk */}
+          {images.length > 0 ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+              {images.map((imgSrc, idx) => (
+                <div
+                  key={`${imgSrc}-${idx}`}
+                  className={`group relative rounded-2xl border overflow-hidden bg-slate-50 flex flex-col ${
+                    idx === 0 ? "border-brand-pink ring-2 ring-brand-pink/20" : "border-slate-200"
+                  }`}
+                >
+                  <div className="relative aspect-square w-full bg-pink-50/40 flex items-center justify-center p-2">
+                    <img
+                      src={imgSrc}
+                      alt={`Foto produk ${idx + 1}`}
+                      className="w-full h-full object-contain"
+                    />
+                    {idx === 0 && (
+                      <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-brand-pink text-white text-[10px] font-bold shadow-xs">
+                        Foto Utama
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveImage(idx)}
+                      className="absolute top-2 right-2 p-1.5 rounded-full bg-white/90 hover:bg-red-500 text-red-500 hover:text-white shadow-sm border border-slate-200 transition-colors"
+                      title="Hapus foto ini"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="p-2 bg-white border-t border-slate-100 flex items-center justify-between gap-1">
+                    <span className="text-[10px] text-slate-400 font-nunito font-semibold">
+                      Foto #{idx + 1}
+                    </span>
+                    {idx !== 0 && (
+                      <button
+                        type="button"
+                        onClick={() => handleSetPrimaryImage(idx)}
+                        className="text-[10px] font-bold text-brand-pink hover:underline font-nunito"
+                      >
+                        Jadikan Utama
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="p-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 text-center">
+              <p className="text-xs text-slate-500 font-nunito">
+                Belum ada foto produk. Klik <strong>+ Tambah Foto Produk</strong> di atas (bisa pilih beberapa file sekaligus).
+              </p>
+            </div>
+          )}
+
+          {/* Tambah via URL */}
+          <div className="flex flex-col sm:flex-row gap-2 pt-1">
+            <input
+              type="text"
+              placeholder="Atau tempel URL foto produk (https://...) lalu klik Tambah"
+              value={newImageUrl}
+              onChange={(e) => setNewImageUrl(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleAddImageUrl();
+                }
+              }}
+              className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono text-slate-600 focus:outline-none focus:border-brand-pink bg-white"
+            />
+            <button
+              type="button"
+              onClick={handleAddImageUrl}
+              className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold font-nunito transition-colors flex items-center justify-center gap-1.5"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Tambah URL</span>
+            </button>
+          </div>
+          <span className="text-[10px] text-slate-400 block">
+            Format didukung: JPG, PNG, WebP (Maks. 5MB per foto). Bisa pilih lebih dari 1 file sekaligus.
+          </span>
         </div>
 
         {/* ─── Form Submission Buttons ──────────────────────────────── */}
