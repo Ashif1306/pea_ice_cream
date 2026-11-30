@@ -262,13 +262,11 @@ export function KatalogClient({
           {paginatedProducts.map((product) => {
             const hasStock = product.isAvailable;
             const minPrice = product.basePrice || 15000;
-            return (
-              <div
-                key={product.id}
-                className={`bg-white rounded-2xl border border-pink-100 shadow-sm hover:shadow-xl hover:shadow-pink-500/15 hover:border-brand-pink/50 hover:-translate-y-2 transition-all duration-300 overflow-hidden flex flex-col group cursor-pointer ${
-                  !hasStock ? "opacity-75" : ""
-                }`}
-              >
+            const cardClass = `bg-white rounded-2xl border border-pink-100 shadow-sm hover:shadow-xl hover:shadow-pink-500/15 hover:border-brand-pink/50 hover:-translate-y-2 transition-all duration-300 overflow-hidden flex flex-col group ${
+              hasStock ? "cursor-pointer" : "opacity-75 cursor-not-allowed"
+            }`;
+            const cardInner = (
+              <>
                 {/* Photo with Sheen Reflection Effect */}
                 <div className="relative aspect-square w-full bg-pink-50/60 overflow-hidden">
                   <Image
@@ -316,21 +314,30 @@ export function KatalogClient({
                       </span>
                     </div>
 
-                    <Link
-                      href={`/katalog/${product.id}`}
+                    <span
                       className={`px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-bold font-nunito transition-all duration-300 flex items-center gap-1 active:scale-95 ${
                         hasStock
                           ? "bg-pink-100 group-hover:bg-brand-pink text-brand-pink group-hover:text-white shadow-none group-hover:shadow-md group-hover:shadow-brand-pink/25"
-                          : "bg-gray-100 text-gray-400 cursor-not-allowed pointer-events-none"
+                          : "bg-gray-100 text-gray-400"
                       }`}
                     >
                       <span>Pilih</span>
                       {hasStock && (
                         <ArrowRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 hidden sm:inline-block" />
                       )}
-                    </Link>
+                    </span>
                   </div>
                 </div>
+              </>
+            );
+
+            return hasStock ? (
+              <Link key={product.id} href={`/katalog/${product.id}`} className={cardClass}>
+                {cardInner}
+              </Link>
+            ) : (
+              <div key={product.id} className={cardClass}>
+                {cardInner}
               </div>
             );
           })}

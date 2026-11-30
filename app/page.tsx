@@ -69,8 +69,9 @@ export default async function HomePage() {
             {featuredProducts.map((product) => {
               const minPrice = product.basePrice || 15000;
               return (
-                <div
+                <Link
                   key={product.id}
+                  href={`/katalog/${product.id}`}
                   className="bg-white rounded-2xl border border-pink-100 shadow-sm hover:shadow-xl hover:shadow-pink-500/15 hover:border-brand-pink/50 hover:-translate-y-2 transition-all duration-300 overflow-hidden flex flex-col group cursor-pointer"
                 >
                   {/* Photo with Sheen Reflection Effect */}
@@ -112,16 +113,15 @@ export default async function HomePage() {
                           Rp {minPrice.toLocaleString("id-ID")}
                         </span>
                       </div>
-                      <Link
-                        href={`/katalog/${product.id}`}
+                      <span
                         className="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-pink-100 group-hover:bg-brand-pink text-brand-pink group-hover:text-white text-xs sm:text-sm font-bold font-nunito transition-all duration-300 shadow-none group-hover:shadow-md group-hover:shadow-brand-pink/25 flex items-center gap-1 active:scale-95"
                       >
                         <span>Pilih</span>
                         <ArrowRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 hidden sm:inline-block" />
-                      </Link>
+                      </span>
                     </div>
                   </div>
-                </div>
+                </Link>
               );
             })}
           </div>
