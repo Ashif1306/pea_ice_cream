@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { CupSize } from "@/lib/constants";
 import {
   fetchProductById,
@@ -21,6 +21,7 @@ import {
 import {
   ChevronLeft,
   Save,
+  Copy,
   Plus,
   Trash2,
   Upload,
@@ -35,8 +36,11 @@ import {
 export default function AdminEditProdukPage() {
   const params = useParams();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const productId = params?.id as string;
   const isNew = productId === "new";
+  const duplicateFromId = searchParams?.get("duplicateFrom") || "";
+  const [duplicatedFromName, setDuplicatedFromName] = useState("");
 
   // ─── 1. Form Basic State ──────────────────────────────────────────────────
   const [name, setName] = useState("");
@@ -79,10 +83,10 @@ export default function AdminEditProdukPage() {
     // 1. Fetch categories
     fetchCategories(false).then((cats) => {
       setCategories(cats);
-      if (cats.length > 0 && (isNew || !category)) {
+      if (cats.length > 0 && isNew && !duplicateFromId && !category) {
         setCategory(cats[0].slug);
         setCategoryId(cats[0].id);
-        if (isNew && cats[0].slug.toLowerCase().includes("cup")) {
+        if (cats[0].slug.toLowerCase().includes("cup")) {
           setEnableDoubleCup(true);
         }
       }
@@ -93,13 +97,24 @@ export default function AdminEditProdukPage() {
       setMasterFlavors(flavors);
     });
 
-    // 3. Load product if editing
-    if (!isNew && productId) {
+    // 3. Load product if editing OR duplicating from an existing product
+    const sourceId = !isNew ? productId : duplicateFromId;
+    if (sourceId) {
       setIsLoading(true);
-      fetchProductById(productId)
+      fetchProductById(sourceId)
         .then(async (prod) => {
           if (prod) {
-            setName(prod.name);
+            if (isNew && duplicateFromId) {
+              setDuplicatedFromName(prod.name);
+              setName("");
+              setImages([]);
+            } else {
+              setName(prod.name);
+              const loadedImages = (prod.images || []).filter(
+                (img) => img && img.trim() !== "" && img !== "/placeholder-ice-cream.jpg"
+              );
+              setImages(loadedImages);
+            }
             setCategory(prod.category);
             if (prod.categoryId) setCategoryId(prod.categoryId);
             setDescription(prod.description);
@@ -109,10 +124,6 @@ export default function AdminEditProdukPage() {
             setEnableDoubleCup(Boolean(medSize));
             setDoubleCupPrice(medSize?.price || loadedBase + 10000);
             setAllergensText((prod.allergens || []).join(", "));
-            const loadedImages = (prod.images || []).filter(
-              (img) => img && img.trim() !== "" && img !== "/placeholder-ice-cream.jpg"
-            );
-            setImages(loadedImages);
             setIsAvailable(prod.isAvailable !== false);
 
             const mixActive = Boolean(prod.isMixEnabled ?? prod.hasFlavorSelection);
@@ -121,7 +132,7 @@ export default function AdminEditProdukPage() {
             setMaxFlavorCount(Math.max(1, prod.maxFlavorCount || prod.flavorChoiceCount || 2));
 
             // Load existing product flavor configs
-            const configs = prod.allowedFlavors || (await fetchProductFlavorConfigs(productId));
+            const configs = prod.allowedFlavors || (await fetchProductFlavorConfigs(sourceId));
             const map: Record<string, { enabled: boolean; extraPrice: number }> = {};
             if (configs && configs.length > 0) {
               for (const c of configs) {
@@ -136,7 +147,7 @@ export default function AdminEditProdukPage() {
         })
         .finally(() => setIsLoading(false));
     }
-  }, [productId, isNew]);
+  }, [productId, isNew, duplicateFromId]);
 
   // Handle Category selection change
   const handleCategoryChange = (slugVal: string) => {
@@ -279,7 +290,7 @@ export default function AdminEditProdukPage() {
   const previewTotalPrice = basePrice + previewExtraTotal;
 
   // Save handler
-  const handleSave = async (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent, saveAndAddAnother = false) => {
     e.preventDefault();
 
     if (!name.trim()) {
@@ -357,10 +368,21 @@ export default function AdminEditProdukPage() {
 
     try {
       await adminSaveProduct(productPayload);
-      setSavedNotice("Menu es krim berhasil disimpan ke database!");
-      setTimeout(() => {
-        router.push("/admin/produk");
-      }, 1200);
+      if (saveAndAddAnother) {
+        const savedName = name.trim();
+        setDuplicatedFromName(savedName);
+        setName("");
+        setImages([]);
+        setSavedNotice(
+          `"${savedName}" berhasil disimpan! Pengaturan disalin—silakan isi Nama, Deskripsi/Harga jika perlu, & Foto produk berikutnya.`
+        );
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        setSavedNotice("Menu es krim berhasil disimpan ke database!");
+        setTimeout(() => {
+          router.push("/admin/produk");
+        }, 1200);
+      }
     } catch (err: any) {
       setErrorMessage(`Gagal menyimpan: ${err.message}`);
     } finally {
@@ -390,6 +412,15 @@ export default function AdminEditProdukPage() {
           </div>
         </div>
       </div>
+
+      {duplicatedFromName && !savedNotice && (
+        <div className="bg-blue-50 border border-blue-200 text-blue-900 p-4 rounded-2xl text-xs font-nunito flex items-center gap-2.5">
+          <Copy className="w-4 h-4 text-blue-600 flex-shrink-0" />
+          <span>
+            Menyalin pengaturan dari <strong>{duplicatedFromName}</strong> (kategori, harga, opsi Double Cup &amp; mix rasa). Silakan isi <strong>Nama Produk</strong>, sesuaikan <strong>Deskripsi/Harga</strong> jika perlu, dan unggah <strong>Foto baru</strong>.
+          </span>
+        </div>
+      )}
 
       {savedNotice && (
         <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-2xl text-xs font-bold font-nunito flex items-center gap-2">
@@ -1056,17 +1087,28 @@ export default function AdminEditProdukPage() {
         </div>
 
         {/* ─── Form Submission Buttons ──────────────────────────────── */}
-        <div className="flex justify-end gap-3 pt-2">
+        <div className="flex flex-col sm:flex-row justify-end gap-2.5 sm:gap-3 pt-2">
           <Link
             href="/admin/produk"
-            className="px-5 py-2.5 rounded-full border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors"
+            className="px-5 py-2.5 rounded-full border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors text-center"
           >
             Batal
           </Link>
+          {isNew && (
+            <button
+              type="button"
+              disabled={isSaving}
+              onClick={(e) => handleSave(e, true)}
+              className="px-5 py-2.5 rounded-full bg-brand-dark-blue text-white text-xs font-bold font-nunito hover:bg-brand-dark-blue/90 transition-colors shadow-sm flex items-center justify-center gap-2 disabled:opacity-50"
+            >
+              <Copy className="w-4 h-4" />
+              <span>{isSaving ? "Menyimpan..." : "Simpan & Tambah Produk Serupa"}</span>
+            </button>
+          )}
           <button
             type="submit"
             disabled={isSaving}
-            className="px-6 py-2.5 rounded-full bg-brand-pink text-white text-xs font-bold font-nunito hover:bg-brand-pink-dark transition-colors shadow-pink-sm flex items-center gap-2 disabled:opacity-50"
+            className="px-6 py-2.5 rounded-full bg-brand-pink text-white text-xs font-bold font-nunito hover:bg-brand-pink-dark transition-colors shadow-pink-sm flex items-center justify-center gap-2 disabled:opacity-50"
           >
             <Save className="w-4 h-4" />
             <span>{isSaving ? "Menyimpan ke Database..." : isNew ? "Tambah Menu ke Database" : "Simpan Perubahan Menu"}</span>

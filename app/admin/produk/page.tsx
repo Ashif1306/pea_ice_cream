@@ -20,6 +20,7 @@ import {
 import {
   Plus,
   Edit3,
+  Copy,
   Trash2,
   Check,
   X,
@@ -428,6 +429,13 @@ export default function AdminProdukPage() {
 
                       <td className="px-4 py-3 text-right">
                         <div className="flex items-center justify-end gap-1.5">
+                          <Link
+                            href={`/admin/produk/new?duplicateFrom=${prod.id}`}
+                            className="p-1.5 text-slate-400 hover:text-blue-600 transition-colors rounded-lg hover:bg-blue-50"
+                            title="Duplikat Menu (Buat Produk Baru dari Template Ini)"
+                          >
+                            <Copy className="w-4 h-4" />
+                          </Link>
                           <Link
                             href={`/admin/produk/${prod.id}`}
                             className="p-1.5 text-slate-400 hover:text-brand-pink transition-colors rounded-lg hover:bg-slate-100"
