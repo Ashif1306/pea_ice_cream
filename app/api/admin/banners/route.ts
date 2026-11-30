@@ -51,6 +51,31 @@ function resolveSlideImage(b: any): string {
   return "/cutouts/pea-cup-strawberry.svg";
 }
 
+function resolveFlavorLabel(b: any, productNameMap: Record<string, string>): string {
+  // 1. Explicit flavor_label from DB column
+  if (b.flavor_label && typeof b.flavor_label === "string" && b.flavor_label.trim()) {
+    return b.flavor_label.trim();
+  }
+
+  // 2. Match product ID from cta_link (e.g. "/katalog/abc-123")
+  if (b.cta_link && typeof b.cta_link === "string") {
+    const match = b.cta_link.match(/^\/katalog\/([a-zA-Z0-9_-]+)/);
+    if (match && match[1] && productNameMap[match[1]]) {
+      return productNameMap[match[1]];
+    }
+  }
+
+  // 3. Extract product name from image_alt pattern: "Cup es krim <Name> Pea Ice Cream"
+  if (b.image_alt && typeof b.image_alt === "string") {
+    const altMatch = b.image_alt.match(/^Cup es krim (.+?) Pea Ice Cream$/i);
+    if (altMatch && altMatch[1]) {
+      return altMatch[1].trim();
+    }
+  }
+
+  return "";
+}
+
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
@@ -67,7 +92,20 @@ export async function GET(request: NextRequest) {
         query = query.eq("is_active", true);
       }
 
-      const { data, error } = await query;
+      const [{ data, error }, { data: prodData }] = await Promise.all([
+        query,
+        supabase.from("products").select("id, name"),
+      ]);
+
+      const productNameMap: Record<string, string> = {};
+      if (Array.isArray(prodData)) {
+        for (const p of prodData) {
+          if (p.id && p.name) {
+            productNameMap[p.id] = p.name;
+          }
+        }
+      }
+
       if (!error && data && data.length > 0) {
         const banners: BannerSlide[] = data.map((b: any) => {
           const img = resolveSlideImage(b);
@@ -80,7 +118,7 @@ export async function GET(request: NextRequest) {
             ctaText: b.cta_text || "Pesan Sekarang",
             ctaLink: b.cta_link || "/katalog",
             badge: b.badge || "Pea Ice Cream",
-            flavorLabel: b.flavor_label || (b.bg_theme === "yellow" ? "Vanilla Dream" : b.bg_theme === "blue" ? "Chocolate Fudge" : b.bg_theme === "green" ? "Matcha Kyoto" : "Strawberry Bliss"),
+            flavorLabel: resolveFlavorLabel(b, productNameMap),
             bgTheme: (b.bg_theme as any) || "pink",
             imageDesktop: img,
             imageMobile: b.image_mobile || img,

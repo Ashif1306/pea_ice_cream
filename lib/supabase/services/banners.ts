@@ -9,6 +9,25 @@ import {
   saveStoredCarouselSettings,
 } from "@/lib/banners-data";
 
+function resolveBannerFlavorLabel(b: any, productNameMap: Record<string, string>): string {
+  if (b.flavor_label && typeof b.flavor_label === "string" && b.flavor_label.trim()) {
+    return b.flavor_label.trim();
+  }
+  if (b.cta_link && typeof b.cta_link === "string") {
+    const match = b.cta_link.match(/^\/katalog\/([a-zA-Z0-9_-]+)/);
+    if (match && match[1] && productNameMap[match[1]]) {
+      return productNameMap[match[1]];
+    }
+  }
+  if (b.image_alt && typeof b.image_alt === "string") {
+    const altMatch = b.image_alt.match(/^Cup es krim (.+?) Pea Ice Cream$/i);
+    if (altMatch && altMatch[1]) {
+      return altMatch[1].trim();
+    }
+  }
+  return "";
+}
+
 export async function fetchActiveBanners(): Promise<BannerSlide[]> {
   if (typeof window !== "undefined") {
     try {
@@ -25,62 +44,71 @@ export async function fetchActiveBanners(): Promise<BannerSlide[]> {
     return getStoredBanners().filter((b) => b.isActive);
   }
 
-  if (typeof window === "undefined") {
+  // Server-side (SSR): Query live Supabase database first!
+  const supabase = createClient();
+  if (supabase) {
     try {
-      const fs = await import("fs");
-      const path = await import("path");
-      const file = path.default.join(process.cwd(), "data", "banners.json");
-      if (fs.existsSync(file)) {
-        const raw = fs.readFileSync(file, "utf-8");
-        const list = JSON.parse(raw);
-        if (Array.isArray(list) && list.length > 0) {
-          return list.filter((b: any) => b.isActive);
+      const [{ data, error }, { data: prodData }] = await Promise.all([
+        supabase
+          .from("banners")
+          .select("*")
+          .eq("is_active", true)
+          .order("order_idx", { ascending: true }),
+        supabase.from("products").select("id, name"),
+      ]);
+
+      const productNameMap: Record<string, string> = {};
+      if (Array.isArray(prodData)) {
+        for (const p of prodData) {
+          if (p.id && p.name) {
+            productNameMap[p.id] = p.name;
+          }
         }
       }
-    } catch {}
-  }
 
-  const supabase = createClient();
-  if (!supabase) {
-    return INITIAL_BANNERS;
-  }
+      if (!error && data && data.length > 0) {
+        const mapped: BannerSlide[] = data.map((b) => {
+          const img = b.product_cutout || b.image_desktop || b.image_mobile || "/cutouts/pea-cup-strawberry.svg";
+          return {
+            id: b.id,
+            order: b.order_idx,
+            isActive: b.is_active,
+            title: b.title || "Kelembutan yang menyatu dengan manis yang pas.",
+            subtitle: b.subtitle || "Sajian es krim dengan cita rasa seimbang yang selalu tepat dinikmati kapan saja.",
+            ctaText: b.cta_text || "Pesan Sekarang",
+            ctaLink: b.cta_link || "/katalog",
+            badge: b.badge || "Pea Ice Cream",
+            flavorLabel: resolveBannerFlavorLabel(b, productNameMap),
+            bgTheme: (b.bg_theme as any) || "pink",
+            imageDesktop: img,
+            imageMobile: b.image_mobile || img,
+            imageAlt: b.image_alt || "Cup Es Krim Pea Ice Cream",
+            productCutout: img,
+          };
+        });
 
-  try {
-    const { data, error } = await supabase
-      .from("banners")
-      .select("*")
-      .eq("is_active", true)
-      .order("order_idx", { ascending: true });
-
-    if (error || !data || data.length === 0) {
-      return INITIAL_BANNERS;
+        return mapped;
+      }
+    } catch (e) {
+      console.error("Gagal mengambil banner dari Supabase:", e);
     }
-
-    const mapped: BannerSlide[] = data.map((b) => {
-      const img = b.product_cutout || b.image_desktop || b.image_mobile || "/cutouts/pea-cup-strawberry.svg";
-      return {
-        id: b.id,
-        order: b.order_idx,
-        isActive: b.is_active,
-        title: b.title || "Kelembutan yang menyatu dengan manis yang pas.",
-        subtitle: b.subtitle || "Sajian es krim dengan cita rasa seimbang yang selalu tepat dinikmati kapan saja.",
-        ctaText: b.cta_text || "Pesan Sekarang",
-        ctaLink: b.cta_link || "/katalog",
-        badge: b.badge || "Pea Ice Cream",
-        flavorLabel: b.flavor_label || "Pea Ice Cream",
-        bgTheme: (b.bg_theme as any) || "pink",
-        imageDesktop: img,
-        imageMobile: b.image_mobile || img,
-        imageAlt: b.image_alt || "Cup Es Krim Pea Ice Cream",
-        productCutout: img,
-      };
-    });
-
-    return mapped;
-  } catch (e) {
-    console.error("Gagal mengambil banner dari Supabase:", e);
-    return INITIAL_BANNERS;
   }
+
+  // Fallback to local banners.json or INITIAL_BANNERS
+  try {
+    const fs = await import("fs");
+    const path = await import("path");
+    const file = path.default.join(process.cwd(), "data", "banners.json");
+    if (fs.existsSync(file)) {
+      const raw = fs.readFileSync(file, "utf-8");
+      const list = JSON.parse(raw);
+      if (Array.isArray(list) && list.length > 0) {
+        return list.filter((b: any) => b.isActive);
+      }
+    }
+  } catch {}
+
+  return INITIAL_BANNERS;
 }
 
 export async function adminFetchAllBanners(): Promise<BannerSlide[]> {
