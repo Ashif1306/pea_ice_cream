@@ -168,6 +168,15 @@ export default function CheckoutPage() {
       setWaUrl(data.waUrl);
       setPreviewModalOpen(true);
       clearCart();
+
+      // Automatically redirect/open WhatsApp so seller receives confirmation promptly
+      if (data.waUrl) {
+        try {
+          window.open(data.waUrl, "_blank", "noopener,noreferrer");
+        } catch {
+          // Popup blocked; modal remains open with primary WhatsApp button
+        }
+      }
     } catch (err: any) {
       setServerError(err.message || "Terjadi kesalahan saat memproses pesanan.");
     } finally {
@@ -656,20 +665,20 @@ export default function CheckoutPage() {
                 <MessageCircle className="w-6 h-6" />
               </div>
               <h3 className="font-fredoka text-xl text-brand-dark-blue">
-                Pratinjau Pesan WhatsApp
+                Lanjutkan Konfirmasi ke WhatsApp
               </h3>
               <p className="text-xs text-gray-500 font-nunito">
                 No. Referensi: <strong className="text-brand-pink font-fredoka">{createdOrderRef}</strong>
               </p>
             </div>
 
-            {/* Disclaimer Alert */}
-            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-amber-900 text-xs font-nunito mb-3 flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+            {/* Info Banner */}
+            <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-emerald-900 text-xs font-nunito mb-3 flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
               <div>
-                <strong>Catatan Penting:</strong>
+                <strong>Langkah Terakhir:</strong>
                 <p className="mt-0.5">
-                  Membuka WhatsApp bukan bukti pesan sudah dikirim. Pesanan sudah tersimpan di sistem kami dengan status <strong>Menunggu Konfirmasi</strong>.
+                  Pesanan Anda sudah tersimpan. Silakan klik tombol hijau di bawah untuk mengirim detail pesanan ke <strong>WhatsApp Admin</strong> agar segera dikonfirmasi &amp; diproses.
                 </p>
               </div>
             </div>
@@ -679,8 +688,17 @@ export default function CheckoutPage() {
               {generatedWaText}
             </div>
 
-            {/* Actions */}
-            <div className="flex flex-col gap-2 pt-2">
+            {/* Actions: WhatsApp is PRIMARY */}
+            <div className="flex flex-col gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={handleSimulateOpenWa}
+                className="w-full py-3.5 px-5 rounded-full bg-[#25D366] hover:bg-[#1ebe5a] text-white text-sm sm:text-base font-bold font-nunito flex items-center justify-center gap-2 shadow-md hover:shadow-lg active:scale-[0.98] transition-all"
+              >
+                <MessageCircle className="w-5 h-5" />
+                <span>Kirim Konfirmasi ke WhatsApp</span>
+              </button>
+
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
@@ -693,21 +711,12 @@ export default function CheckoutPage() {
 
                 <button
                   type="button"
-                  onClick={handleSimulateOpenWa}
-                  className="py-2.5 px-4 rounded-full bg-[#25D366] text-white text-xs font-bold font-nunito hover:bg-[#20b857] flex items-center justify-center gap-1.5 shadow-sm transition-colors"
+                  onClick={handleFinishToSummary}
+                  className="py-2.5 px-4 rounded-full border border-pink-200 bg-pink-50/70 text-brand-pink font-nunito font-bold text-xs hover:bg-pink-100 transition-colors"
                 >
-                  <MessageCircle className="w-3.5 h-3.5" />
-                  <span>Buka WhatsApp</span>
+                  Lihat Status Pesanan
                 </button>
               </div>
-
-              <button
-                type="button"
-                onClick={handleFinishToSummary}
-                className="w-full py-3 rounded-full bg-brand-pink text-white font-nunito font-bold text-sm shadow-pink-sm hover:bg-brand-pink-dark transition-colors"
-              >
-                Lihat Ringkasan & Status Pesanan
-              </button>
             </div>
           </div>
         </div>

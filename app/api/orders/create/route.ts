@@ -119,7 +119,7 @@ export async function POST(request: NextRequest) {
     let subtotal = 0;
     let deliveryFee: number | null = deliveryMethod === "pickup" ? 0 : null;
     let totalAmount = 0;
-    let storeWhatsappNumber = "081234567890";
+    let storeWhatsappNumber = "+62 813-5561-1666";
 
     // Read profile store whatsapp if present
     try {
