@@ -726,13 +726,13 @@ export default function ProductDetailPage() {
               >
                 Lihat Keranjang Belanja
               </Link>
-              <button
-                type="button"
+              <Link
+                href="/katalog"
                 onClick={() => setIsSuccessModal(false)}
-                className="w-full py-2.5 rounded-2xl border border-pink-200 text-brand-dark-blue font-nunito font-bold text-sm hover:bg-pink-50 transition-colors"
+                className="w-full py-2.5 rounded-2xl border border-pink-200 text-brand-dark-blue font-nunito font-bold text-sm hover:bg-pink-50 transition-colors block text-center"
               >
                 Lanjut Belanja Menu Lain
-              </button>
+              </Link>
             </div>
           </div>
         </div>
