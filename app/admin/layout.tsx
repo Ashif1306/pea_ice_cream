@@ -78,9 +78,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </Link>
       </div>
 
-      <div className="flex-1 flex flex-col md:flex-row">
+      <div className="flex-1 flex flex-col lg:flex-row">
         {/* ─── Desktop Sidebar ─────────────────────────────────────── */}
-        <aside className="hidden md:flex flex-col w-64 bg-white border-r border-slate-200 p-4 sticky top-8 h-[calc(100vh-2rem)]">
+        <aside className="hidden lg:flex flex-col w-64 bg-white border-r border-slate-200 p-4 sticky top-8 h-[calc(100vh-2rem)]">
           {/* Logo & Brand */}
           <div className="flex items-center gap-3 px-2 py-3 mb-4 border-b border-slate-100">
             <div
@@ -151,8 +151,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
         </aside>
 
-        {/* ─── Mobile Header ───────────────────────────────────────── */}
-        <div className="md:hidden bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-8 z-40">
+        {/* ─── Mobile / Tablet Header ───────────────────────────────────────── */}
+        <div className="lg:hidden bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-8 z-40">
           <div className="flex items-center gap-2.5">
             <div
               className="w-8 h-8 rounded-full overflow-hidden ring-1 ring-brand-pink/30 flex-shrink-0"
@@ -186,9 +186,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </button>
         </div>
 
-        {/* ─── Mobile Drawer Menu ──────────────────────────────────── */}
+        {/* ─── Mobile / Tablet Drawer Menu ──────────────────────────────────── */}
         {mobileMenuOpen && (
-          <div className="md:hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex">
+          <div className="lg:hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex">
             <div className="w-64 bg-white h-full p-4 flex flex-col justify-between shadow-xl">
               <div>
                 <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">

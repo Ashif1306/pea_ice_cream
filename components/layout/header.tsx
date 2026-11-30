@@ -157,12 +157,11 @@ export function Header() {
             {/* ── Brand Logo & Name (Always dark blue, solid & crisp) ── */}
             <Link
               href="/"
-              className="flex items-center gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink rounded-xl p-1"
+              className="flex items-center gap-2 sm:gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink rounded-xl p-1 flex-shrink-0"
               aria-label="Pea Ice Cream — halaman utama"
             >
               <div
-                className="w-10 h-10 rounded-full overflow-hidden ring-2 ring-brand-pink/30 group-hover:ring-brand-pink transition-all flex-shrink-0"
-                style={{ width: "40px", height: "40px" }}
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden ring-2 ring-brand-pink/30 group-hover:ring-brand-pink transition-all flex-shrink-0"
               >
                 <Image
                   src="/logo.jpg"
@@ -173,7 +172,7 @@ export function Header() {
                   priority
                 />
               </div>
-              <span className="font-fredoka text-xl sm:text-2xl font-bold tracking-tight text-brand-dark-blue">
+              <span className="font-fredoka text-lg sm:text-xl lg:text-2xl font-bold tracking-tight text-brand-dark-blue whitespace-nowrap">
                 pea ice cream
               </span>
             </Link>
@@ -183,7 +182,7 @@ export function Header() {
               className="hidden md:flex items-center absolute left-1/2 -translate-x-1/2"
               aria-label="Navigasi utama"
             >
-              <div className="flex items-center bg-slate-100/90 p-1.5 rounded-full border border-slate-200/80 shadow-sm gap-1">
+              <div className="flex items-center bg-slate-100/90 p-1 sm:p-1.5 rounded-full border border-slate-200/80 shadow-sm gap-0.5 lg:gap-1">
                 {NAV_LINKS.map(({ href, label }) => {
                   const isActive = pathname === href || (href !== "/" && pathname.startsWith(href));
                   return (
@@ -191,7 +190,7 @@ export function Header() {
                       key={href}
                       href={href}
                       className={cn(
-                        "px-5 py-2 rounded-full text-sm font-bold font-nunito transition-all duration-150",
+                        "px-3.5 md:px-4 lg:px-5 py-1.5 md:py-1.5 lg:py-2 rounded-full text-xs md:text-xs lg:text-sm font-bold font-nunito transition-all duration-150 whitespace-nowrap",
                         isActive
                           ? "bg-brand-pink text-white shadow-sm"
                           : "text-brand-dark-blue hover:text-brand-pink hover:bg-white"

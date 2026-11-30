@@ -278,7 +278,7 @@ export function HeroCarousel({ initialBanners }: HeroCarouselProps = {}) {
           className="relative overflow-hidden w-full rounded-2xl sm:rounded-3xl shadow-lg select-none transition-colors duration-700 ease-in-out border border-white/40 flex flex-col justify-between"
           style={{
             background: currentTheme.bgGradient,
-            minHeight: "clamp(540px, 72vh, 670px)",
+            minHeight: "clamp(460px, 60vh, 670px)",
           }}
           aria-label="Pea Ice Cream Hero Produk"
           onTouchStart={handleTouchStart}
@@ -289,15 +289,15 @@ export function HeroCarousel({ initialBanners }: HeroCarouselProps = {}) {
           <div className="absolute top-1/4 -right-16 w-72 h-72 rounded-full bg-white/10 blur-3xl pointer-events-none" />
 
           {/* ── Main Hero Content ── */}
-          <div className="relative z-10 w-full px-6 sm:px-8 lg:px-11 xl:px-14 py-9 sm:py-12 pb-14 sm:pb-18 flex-1 flex flex-col justify-center">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-center">
+          <div className="relative z-10 w-full px-5 sm:px-8 md:px-10 lg:px-11 xl:px-14 py-8 sm:py-10 md:py-12 pb-14 sm:pb-16 md:pb-18 flex-1 flex flex-col justify-center">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 lg:gap-12 items-center">
 
               {/* ════════ SISI KIRI: Area Teks (~48–50%) ════════ */}
-              <div className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left z-30 order-2 lg:order-1">
+              <div className="md:col-span-7 lg:col-span-6 flex flex-col items-center md:items-start text-center md:text-left z-30 order-2 md:order-1">
                 
                 {/* Single Clean Label Pill */}
-                <div className="mb-4">
-                  <span className="px-4 py-1.5 rounded-full bg-white/25 backdrop-blur-md text-white text-xs sm:text-sm font-bold font-nunito border border-white/30 shadow-xs inline-flex items-center gap-1.5 transition-all duration-300">
+                <div className="mb-3 sm:mb-4">
+                  <span className="px-3.5 sm:px-4 py-1.5 rounded-full bg-white/25 backdrop-blur-md text-white text-xs sm:text-sm font-bold font-nunito border border-white/30 shadow-xs inline-flex items-center gap-1.5 transition-all duration-300">
                     <span>{activeSlide.badge || "Pea Ice Cream"}</span>
                     {activeSlide.flavorLabel && (
                       <>
@@ -314,46 +314,46 @@ export function HeroCarousel({ initialBanners }: HeroCarouselProps = {}) {
                 </div>
 
                 {/* Headline: Kelembutan yang menyatu dengan manis yang pas. */}
-                <h1 className="font-fredoka text-3xl sm:text-5xl lg:text-[3.15rem] xl:text-[3.5rem] font-bold text-white leading-[1.12] tracking-tight mb-4 sm:mb-5 max-w-xl drop-shadow-sm">
+                <h1 className="font-fredoka text-2xl min-[480px]:text-3xl sm:text-4xl md:text-3xl lg:text-[3.15rem] xl:text-[3.5rem] font-bold text-white leading-[1.15] tracking-tight mb-3 sm:mb-4 md:mb-5 max-w-xl drop-shadow-sm">
                   {activeSlide.title || "Kelembutan yang menyatu dengan manis yang pas."}
                 </h1>
 
-                {/* Subheadline: Sajian es krim dengan cita rasa seimbang yang selalu tepat dinikmati kapan saja. */}
-                <p className="text-white/95 font-nunito text-sm sm:text-base lg:text-lg xl:text-xl leading-relaxed mb-7 sm:mb-8 max-w-lg">
+                {/* Subheadline */}
+                <p className="text-white/95 font-nunito text-xs sm:text-sm md:text-sm lg:text-base xl:text-lg leading-relaxed mb-6 sm:mb-7 md:mb-8 max-w-lg">
                   {activeSlide.subtitle || "Sajian es krim dengan cita rasa seimbang yang selalu tepat dinikmati kapan saja."}
                 </p>
 
-                {/* Action Buttons: "Pesan Sekarang" & "Pesan via Aplikasi" (Selalu Muncul + Animasi) */}
-                <div className="flex flex-col sm:flex-row items-center gap-3.5 w-full sm:w-auto">
-                  {/* Button 1: Pesan Sekarang -> Katalog (Animated Glow + Shimmer + Hover Elevation) */}
+                {/* Action Buttons: "Pesan Sekarang" & "Pesan via Aplikasi" */}
+                <div className="flex flex-col sm:flex-row items-center gap-3 md:gap-3.5 w-full sm:w-auto">
+                  {/* Button 1: Pesan Sekarang -> Katalog */}
                   <Link
                     href={activeSlide.ctaLink || "/katalog"}
-                    className="hero-btn-primary w-full sm:w-auto px-8 py-3.5 sm:py-4 rounded-full bg-brand-dark-blue hover:bg-brand-dark-blue/90 text-white font-nunito font-bold text-base sm:text-lg shadow-md hover:shadow-xl hover:shadow-brand-dark-blue/35 hover:-translate-y-1 active:scale-95 transition-all duration-300 flex items-center justify-center gap-2.5 group select-none"
+                    className="hero-btn-primary w-full sm:w-auto px-6 md:px-7 py-3 md:py-3.5 rounded-full bg-brand-dark-blue hover:bg-brand-dark-blue/90 text-white font-nunito font-bold text-sm sm:text-base md:text-base shadow-md hover:shadow-xl hover:shadow-brand-dark-blue/35 hover:-translate-y-0.5 active:scale-95 transition-all duration-300 flex items-center justify-center gap-2 group select-none border border-brand-dark-blue/20"
                   >
                     <div className="btn-shimmer-sweep" aria-hidden="true" />
-                    <ShoppingBag className="w-5 h-5 text-brand-yellow group-hover:rotate-12 group-hover:scale-110 transition-transform duration-300 relative z-10" />
+                    <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5 text-brand-yellow group-hover:rotate-12 group-hover:scale-110 transition-transform duration-300 relative z-10" />
                     <span className="relative z-10">{activeSlide.ctaText || "Pesan Sekarang"}</span>
-                    <ArrowRight className="w-5 h-5 group-hover:translate-x-1.5 transition-transform duration-300 relative z-10" />
+                    <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1.5 transition-transform duration-300 relative z-10" />
                   </Link>
 
-                  {/* Button 2: Pesan via Aplikasi (Selalu Muncul + Floating + Hover Shine) */}
+                  {/* Button 2: Pesan via Aplikasi */}
                   <button
                     type="button"
                     onClick={() => setIsAppsModalOpen(true)}
-                    className="hero-btn-secondary w-full sm:w-auto px-7 py-3.5 sm:py-4 rounded-full bg-white/20 hover:bg-white/35 backdrop-blur-md border border-white/40 hover:border-white/70 text-white font-nunito font-bold text-base sm:text-lg shadow-xs hover:shadow-md hover:shadow-white/25 hover:-translate-y-0.5 active:scale-95 transition-all duration-300 flex items-center justify-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white group select-none"
+                    className="hero-btn-secondary w-full sm:w-auto px-6 md:px-7 py-3 md:py-3.5 rounded-full bg-white/20 hover:bg-white/35 backdrop-blur-md border border-white/40 hover:border-white/70 text-white font-nunito font-bold text-sm sm:text-base md:text-base shadow-xs hover:shadow-md hover:shadow-white/25 hover:-translate-y-0.5 active:scale-95 transition-all duration-300 flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white group select-none"
                   >
                     <div className="btn-shimmer-sweep" style={{ animationDelay: "2s" }} aria-hidden="true" />
-                    <Smartphone className="w-5 h-5 group-hover:-rotate-12 group-hover:scale-110 transition-transform duration-300 relative z-10" />
+                    <Smartphone className="w-4 h-4 sm:w-5 sm:h-5 group-hover:-rotate-12 group-hover:scale-110 transition-transform duration-300 relative z-10" />
                     <span className="relative z-10">Pesan via Aplikasi</span>
                   </button>
                 </div>
               </div>
 
               {/* ════════ SISI KANAN: Panggung Produk Cutout (~50–52%) ════════ */}
-              <div className="lg:col-span-6 flex items-center justify-center order-1 lg:order-2 relative w-full h-[300px] sm:h-[390px] lg:h-[450px] xl:h-[490px]">
+              <div className="md:col-span-5 lg:col-span-6 flex items-center justify-center order-1 md:order-2 relative w-full h-[260px] sm:h-[320px] md:h-[360px] lg:h-[450px] xl:h-[490px]">
                 
                 {/* Pure Cutout Stage with Continuous Physical Sliding Motion */}
-                <div className="relative w-full h-full max-w-[480px] sm:max-w-[560px] lg:max-w-[620px]">
+                <div className="relative w-full h-full max-w-[380px] sm:max-w-[480px] md:max-w-[420px] lg:max-w-[620px]">
                   {banners.map((slide, i) => {
                     const cls = getSlideClass(i);
                     const isMain = i === currentIndex;
@@ -362,8 +362,8 @@ export function HeroCarousel({ initialBanners }: HeroCarouselProps = {}) {
                         key={slide.id}
                         className={`${cls} select-none`}
                         style={{
-                          width: "clamp(210px, 23vw, 320px)",
-                          height: "clamp(265px, 29vw, 410px)",
+                          width: "clamp(180px, 20vw, 320px)",
+                          height: "clamp(230px, 26vw, 410px)",
                           pointerEvents: isMain ? "auto" : "none",
                         }}
                         aria-hidden={!isMain}

@@ -73,9 +73,9 @@ export function OutletsSection() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
           {/* 1. Main Store Highlight Card (Featured) */}
-          <div className="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-7 text-brand-dark-blue shadow-lg border border-pink-100 flex flex-col justify-between">
+          <div className="md:col-span-5 bg-white rounded-3xl p-6 sm:p-7 text-brand-dark-blue shadow-lg border border-pink-100 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
                 <span className="px-3 py-1 rounded-full bg-brand-pink text-white text-[11px] font-bold font-nunito shadow-xs">
@@ -161,7 +161,7 @@ export function OutletsSection() {
           </div>
 
           {/* 2. Grid of Mall Outlets */}
-          <div className="lg:col-span-7 flex flex-col justify-between space-y-3">
+          <div className="md:col-span-7 flex flex-col justify-between space-y-3">
             <div className="flex items-center justify-between px-1">
               <span className="font-fredoka text-sm text-pink-100 font-bold uppercase tracking-wide">
                 Outlet & Booth Mall Makassar:
