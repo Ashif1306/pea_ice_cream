@@ -19,6 +19,7 @@ import {
 import { CupSize, CUP_SIZE_LABELS } from "@/lib/constants";
 import { Product } from "@/lib/dummy-data";
 import { fetchProductById } from "@/lib/supabase/services/products";
+import { fetchActiveFlavors, MasterFlavor } from "@/lib/supabase/services/flavors";
 import { useCart, CartFlavorChoice } from "@/lib/contexts/cart-context";
 
 export default function ProductDetailPage() {
@@ -41,16 +42,24 @@ export default function ProductDetailPage() {
   // Single checklist of chosen flavor IDs
   const [checkedFlavorIds, setCheckedFlavorIds] = useState<string[]>([]);
 
-  // Legacy single/mix flavor state (for standard products)
+  // Legacy single/mix flavor state (for standard products & Double Cup 2nd flavor)
   const [legacyFlavor1, setLegacyFlavor1] = useState<string>("");
+  const [secondFlavorName, setSecondFlavorName] = useState<string>("");
+  const [masterFlavors, setMasterFlavors] = useState<MasterFlavor[]>([]);
 
   useEffect(() => {
     async function load() {
       setIsLoading(true);
       try {
-        const p = await fetchProductById(productId);
+        const [p, activeFlavors] = await Promise.all([
+          fetchProductById(productId),
+          fetchActiveFlavors().catch(() => [] as MasterFlavor[]),
+        ]);
         if (p) {
           setProduct(p);
+        }
+        if (activeFlavors && activeFlavors.length > 0) {
+          setMasterFlavors(activeFlavors);
         }
       } catch (err) {
         console.error("Gagal memuat detail produk:", err);
@@ -116,6 +125,37 @@ export default function ProductDetailPage() {
     return checkedFlavorIds.length >= minFlavorCount && checkedFlavorIds.length <= maxFlavorCount;
   }, [isMixEnabled, checkedFlavorIds, minFlavorCount, maxFlavorCount]);
 
+  // Double Cup option (when not using custom multi-choice mix mode)
+  const doubleCupConfig = useMemo(() => {
+    if (!product || isMixEnabled) return null;
+    return product.sizes?.find((s) => s.size === "medium" && s.allowMixFlavors) || null;
+  }, [product, isMixEnabled]);
+  const hasDoubleCupOption = Boolean(doubleCupConfig);
+
+  const singleCupPrice = useMemo(() => {
+    if (!product) return 15000;
+    const smallCfg = product.sizes?.find((s) => s.size === "small");
+    return smallCfg ? smallCfg.price : product.basePrice || 15000;
+  }, [product]);
+
+  const doubleCupFlavorChoices = useMemo(() => {
+    if (allowedFlavors.length > 0) {
+      return allowedFlavors.map((f) => ({
+        id: f.flavorId,
+        name: f.flavorName || "Rasa",
+        isAvailable: f.isFlavorAvailable !== false,
+      }));
+    }
+    return masterFlavors.map((f) => ({
+      id: f.id,
+      name: f.name || "Rasa",
+      isAvailable: f.isAvailable !== false,
+    }));
+  }, [allowedFlavors, masterFlavors]);
+
+  const isDoubleCupMissingFlavor =
+    hasDoubleCupOption && selectedSize === "medium" && !secondFlavorName.trim();
+
   // Calculate Unit Price: base price + extra price of checked flavors (if configured)
   const calculatedUnitPrice = useMemo(() => {
     if (!product) return 0;
@@ -141,6 +181,7 @@ export default function ProductDetailPage() {
   const handleAddToCart = () => {
     if (!product) return;
     if (isMixEnabled && !isSelectionValid) return;
+    if (isDoubleCupMissingFlavor) return;
 
     if (isMixEnabled) {
       // Build structured CartFlavorChoice list sorted by flavorName / flavorId
@@ -183,13 +224,16 @@ export default function ProductDetailPage() {
 
       addItem(cartItemPayload);
     } else {
-      // Standard product without mix
+      // Standard product or Single/Double Cup
+      const isDoubleCup = hasDoubleCupOption && selectedSize === "medium";
       const standardItemPayload = {
         productId: product.id,
         name: product.name,
         image: product.images[0] || "/placeholder-ice-cream.jpg",
         hasFlavorSelection: false,
-        flavorCombo: [legacyFlavor1 || product.name],
+        flavorCombo: isDoubleCup
+          ? [product.name, secondFlavorName]
+          : [legacyFlavor1 || product.name],
         size: selectedSize,
         quantity,
         price: calculatedUnitPrice,
@@ -455,6 +499,107 @@ export default function ProductDetailPage() {
                     })}
                   </div>
                 </div>
+              ) : hasDoubleCupOption && doubleCupConfig ? (
+                <div className="mb-6 space-y-4">
+                  <div>
+                    <h2 className="font-fredoka text-base text-brand-dark-blue">
+                      Pilih Ukuran Cup
+                    </h2>
+                    <p className="text-[11px] text-gray-500 font-nunito mt-0.5">
+                      Otomatis <strong>Single Cup</strong> ({product.name}). Pilih <strong>Double Cup</strong> untuk menambah rasa kedua.
+                    </p>
+                  </div>
+
+                  {/* Single vs Double Cup Cards */}
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSize("small")}
+                      className={`p-3.5 rounded-2xl border-2 text-left transition-all ${
+                        selectedSize === "small"
+                          ? "border-brand-pink bg-pink-50/70 shadow-xs"
+                          : "border-pink-100 bg-white hover:border-pink-200"
+                      }`}
+                    >
+                      <span className="font-fredoka text-sm sm:text-base text-brand-dark-blue block">
+                        Single Cup
+                      </span>
+                      <span className="text-[11px] text-gray-500 font-nunito block mt-0.5 line-clamp-1">
+                        1x {product.name}
+                      </span>
+                      <span className="font-fredoka text-sm text-brand-pink font-bold block mt-2">
+                        Rp {singleCupPrice.toLocaleString("id-ID")}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSize("medium")}
+                      className={`p-3.5 rounded-2xl border-2 text-left transition-all relative ${
+                        selectedSize === "medium"
+                          ? "border-brand-pink bg-pink-50/70 shadow-xs"
+                          : "border-pink-100 bg-white hover:border-pink-200"
+                      }`}
+                    >
+                      <span className="absolute -top-2 right-2.5 bg-brand-pink text-white text-[9px] font-bold px-2 py-0.5 rounded-full">
+                        Mix 2 Rasa
+                      </span>
+                      <span className="font-fredoka text-sm sm:text-base text-brand-dark-blue block">
+                        Double Cup
+                      </span>
+                      <span className="text-[11px] text-gray-500 font-nunito block mt-0.5">
+                        Tambah rasa ke-2
+                      </span>
+                      <span className="font-fredoka text-sm text-brand-pink font-bold block mt-2">
+                        Rp {doubleCupConfig.price.toLocaleString("id-ID")}
+                      </span>
+                    </button>
+                  </div>
+
+                  {/* Second Flavor Selection (Shown when Double Cup is selected) */}
+                  {selectedSize === "medium" && (
+                    <div className="p-3.5 rounded-2xl bg-pink-50/50 border border-pink-200/80 space-y-3 animate-in fade-in duration-150">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <span className="text-xs font-bold text-brand-dark-blue font-nunito">
+                          Rasa 1: <span className="text-brand-pink">{product.name}</span>
+                        </span>
+                        <span className="text-[11px] font-semibold text-gray-500 font-nunito">
+                          {secondFlavorName ? `Rasa 2: ${secondFlavorName}` : "Pilih Rasa Ke-2 ↓"}
+                        </span>
+                      </div>
+
+                      {doubleCupFlavorChoices.length > 0 ? (
+                        <div className="flex flex-wrap gap-2 max-h-48 overflow-y-auto py-0.5">
+                          {doubleCupFlavorChoices.map((fl) => {
+                            const isSelected = secondFlavorName === fl.name;
+                            const isOut = fl.isAvailable === false;
+                            return (
+                              <button
+                                key={fl.id}
+                                type="button"
+                                disabled={isOut}
+                                onClick={() => setSecondFlavorName(fl.name)}
+                                className={`px-3 py-1.5 rounded-full text-xs font-bold font-nunito transition-all border ${
+                                  isSelected
+                                    ? "bg-brand-pink text-white border-brand-pink shadow-xs"
+                                    : isOut
+                                    ? "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed line-through"
+                                    : "bg-white text-brand-dark-blue border-pink-200 hover:border-brand-pink hover:bg-pink-50"
+                                }`}
+                              >
+                                {fl.name}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <p className="text-xs text-amber-700 font-nunito">
+                          Belum ada daftar rasa aktif di Master Pilihan Rasa.
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
               ) : null}
 
               {/* Quantity Selector */}
@@ -534,9 +679,9 @@ export default function ProductDetailPage() {
               <button
                 type="button"
                 onClick={handleAddToCart}
-                disabled={isMixEnabled && !isSelectionValid}
+                disabled={(isMixEnabled && !isSelectionValid) || isDoubleCupMissingFlavor}
                 className={`w-full py-3.5 rounded-2xl font-nunito font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-pink transition-all ${
-                  isMixEnabled && !isSelectionValid
+                  (isMixEnabled && !isSelectionValid) || isDoubleCupMissingFlavor
                     ? "bg-slate-200 text-slate-500 cursor-not-allowed shadow-none"
                     : "bg-brand-pink hover:bg-brand-pink-dark text-white active:scale-[0.98]"
                 }`}
@@ -547,6 +692,8 @@ export default function ProductDetailPage() {
                     ? "Perbarui Pilihan di Keranjang"
                     : isMixEnabled && !isSelectionValid
                     ? `Pilih Minimal ${minFlavorCount} Rasa`
+                    : isDoubleCupMissingFlavor
+                    ? "Pilih Rasa Ke-2 untuk Double Cup"
                     : "Tambah ke Keranjang"}
                 </span>
               </button>

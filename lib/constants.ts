@@ -104,9 +104,9 @@ export const CUP_SIZES = ["small", "medium", "large"] as const;
 export type CupSize = (typeof CUP_SIZES)[number];
 
 export const CUP_SIZE_LABELS: Record<CupSize, string> = {
-  small:  "Cup Kecil",
-  medium: "Cup Sedang",
-  large:  "Cup Besar",
+  small:  "Single Cup",
+  medium: "Double Cup",
+  large:  "Family Cup",
 };
 
 export const CUP_SIZE_PRICES: Record<CupSize, number> = {

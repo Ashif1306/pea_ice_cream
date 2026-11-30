@@ -310,8 +310,9 @@ export async function POST(request: NextRequest) {
           );
         }
 
-        // Upsert sizes
+        // Replace sizes cleanly so toggling Double Cup on/off stays in sync
         if (Array.isArray(fullProduct.sizes)) {
+          await supabase.from("product_sizes").delete().eq("product_id", prodId);
           for (const s of fullProduct.sizes) {
             await supabase.from("product_sizes").upsert({
               product_id: prodId,

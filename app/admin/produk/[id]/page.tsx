@@ -45,6 +45,8 @@ export default function AdminEditProdukPage() {
   const [categories, setCategories] = useState<ProductCategoryItem[]>([]);
   const [description, setDescription] = useState("");
   const [basePrice, setBasePrice] = useState(15000);
+  const [enableDoubleCup, setEnableDoubleCup] = useState(false);
+  const [doubleCupPrice, setDoubleCupPrice] = useState(25000);
   const [allergensText, setAllergensText] = useState("susu, telur");
   const [images, setImages] = useState<string[]>([]);
   const [newImageUrl, setNewImageUrl] = useState("");
@@ -80,6 +82,9 @@ export default function AdminEditProdukPage() {
       if (cats.length > 0 && (isNew || !category)) {
         setCategory(cats[0].slug);
         setCategoryId(cats[0].id);
+        if (isNew && cats[0].slug.toLowerCase().includes("cup")) {
+          setEnableDoubleCup(true);
+        }
       }
     });
 
@@ -98,7 +103,11 @@ export default function AdminEditProdukPage() {
             setCategory(prod.category);
             if (prod.categoryId) setCategoryId(prod.categoryId);
             setDescription(prod.description);
-            setBasePrice(prod.basePrice || 15000);
+            const loadedBase = prod.basePrice || 15000;
+            setBasePrice(loadedBase);
+            const medSize = prod.sizes?.find((s) => s.size === "medium" && s.allowMixFlavors);
+            setEnableDoubleCup(Boolean(medSize));
+            setDoubleCupPrice(medSize?.price || loadedBase + 10000);
             setAllergensText((prod.allergens || []).join(", "));
             const loadedImages = (prod.images || []).filter(
               (img) => img && img.trim() !== "" && img !== "/placeholder-ice-cream.jpg"
@@ -327,9 +336,14 @@ export default function AdminEditProdukPage() {
       description: description.trim(),
       allergens: allergensList,
       flavors: allowedFlavorsList.map((f) => f.name),
-      sizes: [
-        { size: "small" as CupSize, price: basePrice, allowMixFlavors: maxFlavorCount > 1 },
-      ],
+      sizes: enableDoubleCup
+        ? [
+            { size: "small" as CupSize, price: basePrice, allowMixFlavors: false },
+            { size: "medium" as CupSize, price: Math.max(0, doubleCupPrice), allowMixFlavors: true },
+          ]
+        : [
+            { size: "small" as CupSize, price: basePrice, allowMixFlavors: false },
+          ],
       images: images.length > 0 ? images : ["/placeholder-ice-cream.jpg"],
       isAvailable,
       basePrice,
@@ -502,6 +516,56 @@ export default function AdminEditProdukPage() {
               placeholder="Deskripsi kelezatan produk es krim..."
               className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-nunito focus:outline-none focus:border-brand-pink resize-none"
             />
+          </div>
+
+          {/* Opsi Single Cup & Double Cup (Pilih Rasa Kedua) */}
+          <div className="p-4 bg-pink-50/50 border border-pink-200/80 rounded-2xl space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span className="text-xs font-bold text-brand-dark-blue font-nunito block">
+                  Opsi Single Cup &amp; Double Cup (Tambah Rasa Ke-2)
+                </span>
+                <span className="text-[11px] text-slate-500 font-nunito block">
+                  Pelanggan otomatis memilih <strong>Single Cup</strong> (rasa produk ini). Jika aktif, pelanggan bisa memilih <strong>Double Cup</strong> beserta rasa keduanya.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEnableDoubleCup(!enableDoubleCup)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors self-start sm:self-auto flex-shrink-0 ${
+                  enableDoubleCup ? "bg-brand-pink text-white shadow-xs" : "bg-slate-200 text-slate-600"
+                }`}
+              >
+                {enableDoubleCup ? "Aktif (Double Cup)" : "Nonaktif (Single Saja)"}
+              </button>
+            </div>
+
+            {enableDoubleCup && (
+              <div className="pt-2 border-t border-pink-100 grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 font-nunito mb-1">
+                    Harga Double Cup (Rp) *
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
+                      Rp
+                    </span>
+                    <input
+                      type="number"
+                      min={0}
+                      step={500}
+                      value={doubleCupPrice}
+                      onChange={(e) => setDoubleCupPrice(Math.max(0, parseInt(e.target.value) || 0))}
+                      className="w-full pl-10 pr-4 py-2 rounded-xl border border-pink-200 text-xs sm:text-sm font-mono font-bold focus:outline-none focus:border-brand-pink bg-white"
+                      required={enableDoubleCup}
+                    />
+                  </div>
+                </div>
+                <p className="text-[11px] text-slate-500 font-nunito leading-relaxed">
+                  Rasa 1 otomatis <strong>{name || "produk ini"}</strong> (Rp {basePrice.toLocaleString("id-ID")}). Jika pilih Double Cup, harga menjadi <strong>Rp {doubleCupPrice.toLocaleString("id-ID")}</strong> &amp; memilih rasa ke-2 dari daftar rasa aktif.
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Status Ketersediaan */}
