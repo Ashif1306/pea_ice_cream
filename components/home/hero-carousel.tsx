@@ -314,36 +314,36 @@ export function HeroCarousel({ initialBanners }: HeroCarouselProps = {}) {
                 </div>
 
                 {/* Headline: Kelembutan yang menyatu dengan manis yang pas. */}
-                <h1 className="font-fredoka text-2xl min-[480px]:text-3xl sm:text-4xl md:text-3xl lg:text-[3.15rem] xl:text-[3.5rem] font-bold text-white leading-[1.15] tracking-tight mb-3 sm:mb-4 md:mb-5 max-w-xl drop-shadow-sm">
+                <h1 className="font-fredoka text-2xl min-[480px]:text-3xl sm:text-3xl md:text-[2rem] lg:text-[2.6rem] xl:text-[3rem] font-bold text-white leading-snug sm:leading-[1.28] md:leading-[1.25] lg:leading-[1.22] tracking-normal mb-3 sm:mb-4 md:mb-4.5 max-w-xl drop-shadow-sm">
                   {activeSlide.title || "Kelembutan yang menyatu dengan manis yang pas."}
                 </h1>
 
                 {/* Subheadline */}
-                <p className="text-white/95 font-nunito text-xs sm:text-sm md:text-sm lg:text-base xl:text-lg leading-relaxed mb-6 sm:mb-7 md:mb-8 max-w-lg">
+                <p className="text-white/95 font-nunito text-xs sm:text-sm md:text-sm lg:text-base leading-relaxed mb-5 sm:mb-6 md:mb-7 max-w-lg">
                   {activeSlide.subtitle || "Sajian es krim dengan cita rasa seimbang yang selalu tepat dinikmati kapan saja."}
                 </p>
 
                 {/* Action Buttons: "Pesan Sekarang" & "Pesan via Aplikasi" */}
-                <div className="flex flex-col sm:flex-row items-center gap-3 md:gap-3.5 w-full sm:w-auto">
+                <div className="flex flex-row items-center gap-2.5 sm:gap-3 flex-wrap justify-center md:justify-start">
                   {/* Button 1: Pesan Sekarang -> Katalog */}
                   <Link
                     href={activeSlide.ctaLink || "/katalog"}
-                    className="hero-btn-primary w-full sm:w-auto px-6 md:px-7 py-3 md:py-3.5 rounded-full bg-brand-dark-blue hover:bg-brand-dark-blue/90 text-white font-nunito font-bold text-sm sm:text-base md:text-base shadow-md hover:shadow-xl hover:shadow-brand-dark-blue/35 hover:-translate-y-0.5 active:scale-95 transition-all duration-300 flex items-center justify-center gap-2 group select-none border border-brand-dark-blue/20"
+                    className="hero-btn-primary px-4.5 sm:px-5 md:px-5 py-2 sm:py-2.5 rounded-full bg-brand-dark-blue hover:bg-brand-dark-blue/90 text-white font-nunito font-bold text-xs sm:text-sm shadow-md hover:shadow-lg hover:shadow-brand-dark-blue/30 hover:-translate-y-0.5 active:scale-95 transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 group select-none border border-brand-dark-blue/20"
                   >
                     <div className="btn-shimmer-sweep" aria-hidden="true" />
-                    <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5 text-brand-yellow group-hover:rotate-12 group-hover:scale-110 transition-transform duration-300 relative z-10" />
+                    <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-brand-yellow group-hover:rotate-12 group-hover:scale-110 transition-transform duration-300 relative z-10" />
                     <span className="relative z-10">{activeSlide.ctaText || "Pesan Sekarang"}</span>
-                    <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1.5 transition-transform duration-300 relative z-10" />
+                    <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover:translate-x-1 transition-transform duration-300 relative z-10" />
                   </Link>
 
                   {/* Button 2: Pesan via Aplikasi */}
                   <button
                     type="button"
                     onClick={() => setIsAppsModalOpen(true)}
-                    className="hero-btn-secondary w-full sm:w-auto px-6 md:px-7 py-3 md:py-3.5 rounded-full bg-white/20 hover:bg-white/35 backdrop-blur-md border border-white/40 hover:border-white/70 text-white font-nunito font-bold text-sm sm:text-base md:text-base shadow-xs hover:shadow-md hover:shadow-white/25 hover:-translate-y-0.5 active:scale-95 transition-all duration-300 flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white group select-none"
+                    className="hero-btn-secondary px-4.5 sm:px-5 md:px-5 py-2 sm:py-2.5 rounded-full bg-white/20 hover:bg-white/35 backdrop-blur-md border border-white/40 hover:border-white/70 text-white font-nunito font-bold text-xs sm:text-sm shadow-xs hover:shadow-md hover:shadow-white/20 hover:-translate-y-0.5 active:scale-95 transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white group select-none"
                   >
                     <div className="btn-shimmer-sweep" style={{ animationDelay: "2s" }} aria-hidden="true" />
-                    <Smartphone className="w-4 h-4 sm:w-5 sm:h-5 group-hover:-rotate-12 group-hover:scale-110 transition-transform duration-300 relative z-10" />
+                    <Smartphone className="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover:-rotate-12 group-hover:scale-110 transition-transform duration-300 relative z-10" />
                     <span className="relative z-10">Pesan via Aplikasi</span>
                   </button>
                 </div>
