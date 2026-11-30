@@ -1,10 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useCart, itemKey } from "@/lib/contexts/cart-context";
 import { CUP_SIZE_LABELS } from "@/lib/constants";
+import { fetchCatalogProducts } from "@/lib/supabase/services/products";
 import {
   Trash2,
   Plus,
@@ -20,6 +21,24 @@ import {
 
 export default function KeranjangPage() {
   const { items, removeItem, updateQuantity, totalPrice, totalItems } = useCart();
+  const [productImages, setProductImages] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    fetchCatalogProducts()
+      .then((prods) => {
+        if (prods && prods.length > 0) {
+          const map: Record<string, string> = {};
+          prods.forEach((p) => {
+            if (p.images && p.images[0]) {
+              map[p.id] = p.images[0];
+              map[p.name.trim().toLowerCase()] = p.images[0];
+            }
+          });
+          setProductImages(map);
+        }
+      })
+      .catch((err) => console.warn("Fallback fetch product images for cart:", err));
+  }, []);
 
   if (items.length === 0) {
     return (
@@ -45,7 +64,7 @@ export default function KeranjangPage() {
   }
 
   return (
-    <div className="bg-pink-50/30 min-h-screen py-6 sm:py-10 pb-40 md:pb-24 font-nunito">
+    <div className="bg-pink-50/30 min-h-screen py-6 sm:py-10 pb-44 md:pb-28 font-nunito">
       <div className="container-brand max-w-3xl">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
@@ -75,13 +94,18 @@ export default function KeranjangPage() {
                 className="bg-white rounded-3xl p-4 sm:p-5 border border-pink-100 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
                 <div className="flex items-start gap-3.5 flex-1">
-                  <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-pink-50 flex-shrink-0 border border-pink-100">
+                  <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-pink-50/80 flex-shrink-0 border border-pink-100 flex items-center justify-center">
                     <Image
-                      src="/placeholder-ice-cream.jpg"
+                      src={
+                        item.image ||
+                        productImages[item.productId] ||
+                        productImages[item.name.trim().toLowerCase()] ||
+                        "/placeholder-ice-cream.jpg"
+                      }
                       alt={item.name}
                       fill
                       sizes="80px"
-                      className="object-cover"
+                      className="object-contain p-1"
                     />
                   </div>
 
@@ -242,23 +266,23 @@ export default function KeranjangPage() {
       </div>
 
       {/* ─── Sticky Bottom Checkout Bar ────────────────────────────── */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-pink-100 shadow-[0_-4px_20px_rgba(255,107,157,0.12)] p-4">
-        <div className="container-brand max-w-3xl flex items-center justify-between gap-4">
-          <div>
-            <span className="text-[11px] text-gray-500 block font-nunito">
+      <div className="fixed bottom-16 md:bottom-0 left-0 right-0 z-20 bg-white/95 backdrop-blur-md border-t border-pink-100 shadow-[0_-4px_16px_rgba(255,107,157,0.10)] px-4 py-2.5 sm:p-4">
+        <div className="container-brand max-w-3xl flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <span className="text-[10px] sm:text-[11px] text-gray-500 block font-nunito leading-tight">
               Subtotal (belum ongkir)
             </span>
-            <span className="font-fredoka text-xl sm:text-2xl text-brand-pink font-bold">
+            <span className="font-fredoka text-lg sm:text-2xl text-brand-pink font-bold leading-tight">
               Rp {totalPrice.toLocaleString("id-ID")}
             </span>
           </div>
 
           <Link
             href="/checkout"
-            className="px-6 sm:px-8 py-3.5 rounded-full bg-gradient-to-r from-brand-pink to-brand-pink-light text-white font-nunito font-bold text-sm sm:text-base shadow-pink-md hover:shadow-pink-lg active:scale-95 transition-all flex items-center gap-2"
+            className="px-4 sm:px-6 py-2.5 sm:py-3 rounded-full bg-gradient-to-r from-brand-pink to-brand-pink-light text-white font-nunito font-bold text-xs sm:text-sm shadow-pink-md hover:shadow-pink-lg active:scale-95 transition-all flex items-center gap-1.5 sm:gap-2 whitespace-nowrap flex-shrink-0"
           >
             <span>Lanjut ke Checkout</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </Link>
         </div>
       </div>

@@ -1,10 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/contexts/cart-context";
 import { CUP_SIZE_LABELS } from "@/lib/constants";
+import { fetchCatalogProducts } from "@/lib/supabase/services/products";
 import {
   ChevronLeft,
   Truck,
@@ -48,6 +50,24 @@ export default function CheckoutPage() {
   const [serverError, setServerError] = useState("");
   const [copied, setCopied] = useState(false);
   const [idempotencyKey] = useState(() => `idem-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`);
+  const [productImages, setProductImages] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    fetchCatalogProducts()
+      .then((prods) => {
+        if (prods && prods.length > 0) {
+          const map: Record<string, string> = {};
+          prods.forEach((p) => {
+            if (p.images && p.images[0]) {
+              map[p.id] = p.images[0];
+              map[p.name.trim().toLowerCase()] = p.images[0];
+            }
+          });
+          setProductImages(map);
+        }
+      })
+      .catch((err) => console.warn("Fallback fetch product images for checkout:", err));
+  }, []);
 
   // If cart is empty and not showing modal
   if (items.length === 0 && !previewModalOpen && !createdOrderRef) {
@@ -92,7 +112,10 @@ export default function CheckoutPage() {
 
   const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validateForm()) return;
+    if (!validateForm()) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
 
     setIsSubmitting(true);
     setServerError("");
@@ -172,7 +195,7 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="bg-pink-50/40 min-h-screen py-6 sm:py-10 pb-32 md:pb-16">
+    <div className="bg-pink-50/40 min-h-screen py-6 sm:py-10 pb-44 md:pb-24">
       <div className="container-brand max-w-2xl">
         {/* Navigation */}
         <div className="mb-4">
@@ -195,7 +218,7 @@ export default function CheckoutPage() {
           </p>
         </div>
 
-        <form onSubmit={handleSubmitOrder} className="flex flex-col gap-6">
+        <form id="checkout-form" onSubmit={handleSubmitOrder} className="flex flex-col gap-6">
           {/* ─── 1. Data Pemesan ─────────────────────────────────────── */}
           <div className="bg-white rounded-3xl p-5 sm:p-6 border border-pink-100 shadow-sm">
             <h2 className="font-fredoka text-lg text-brand-dark-blue mb-4 flex items-center gap-2">
@@ -508,41 +531,59 @@ export default function CheckoutPage() {
               Ringkasan Pesanan
             </h2>
 
-            <div className="flex flex-col gap-2.5 mb-4 pb-4 border-b border-pink-50">
-              {items.map((i, idx) => (
-                <div key={idx} className="flex justify-between items-start text-xs font-nunito text-gray-600 gap-2">
-                  <div>
-                    <span className="font-semibold text-brand-dark-blue">
-                      {i.quantity}x {i.name}
-                    </span>
-                    {i.hasFlavorSelection && i.flavorChoices && i.flavorChoices.length > 0 ? (
-                      <div className="text-[11px] text-gray-500 mt-0.5">
-                        <span className="text-gray-400">Pilihan rasa: </span>
-                        <span className="font-semibold text-brand-dark-blue">
-                          {i.flavorChoices
-                            .map(
-                              (c) =>
-                                `${c.flavorName}${
-                                  c.extraPrice > 0 ? ` (+Rp ${c.extraPrice.toLocaleString("id-ID")})` : ""
-                                }`
-                            )
-                            .join(", ")}
+            <div className="flex flex-col gap-3 mb-4 pb-4 border-b border-pink-50">
+              {items.map((i, idx) => {
+                const itemImg =
+                  i.image ||
+                  productImages[i.productId] ||
+                  productImages[i.name.trim().toLowerCase()] ||
+                  "/placeholder-ice-cream.jpg";
+                return (
+                  <div key={idx} className="flex justify-between items-center text-xs font-nunito text-gray-600 gap-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-pink-50/80 flex-shrink-0 border border-pink-100 flex items-center justify-center">
+                        <Image
+                          src={itemImg}
+                          alt={i.name}
+                          fill
+                          sizes="48px"
+                          className="object-contain p-0.5"
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <span className="font-semibold text-brand-dark-blue block truncate">
+                          {i.quantity}x {i.name}
                         </span>
+                        {i.hasFlavorSelection && i.flavorChoices && i.flavorChoices.length > 0 ? (
+                          <div className="text-[11px] text-gray-500 mt-0.5">
+                            <span className="text-gray-400">Pilihan rasa: </span>
+                            <span className="font-semibold text-brand-dark-blue">
+                              {i.flavorChoices
+                                .map(
+                                  (c) =>
+                                    `${c.flavorName}${
+                                      c.extraPrice > 0 ? ` (+Rp ${c.extraPrice.toLocaleString("id-ID")})` : ""
+                                    }`
+                                )
+                                .join(", ")}
+                            </span>
+                          </div>
+                        ) : (
+                          <div className="text-[11px] text-gray-400 mt-0.5 truncate">
+                            Ukuran: {CUP_SIZE_LABELS[i.size]} • {i.flavorCombo.join(" + ")}
+                          </div>
+                        )}
+                        {i.notes && (
+                          <div className="text-[10px] text-gray-400 italic truncate">Catatan: &quot;{i.notes}&quot;</div>
+                        )}
                       </div>
-                    ) : (
-                      <div className="text-[11px] text-gray-400 mt-0.5">
-                        Ukuran: {CUP_SIZE_LABELS[i.size]} • {i.flavorCombo.join(" + ")}
-                      </div>
-                    )}
-                    {i.notes && (
-                      <div className="text-[10px] text-gray-400 italic">Catatan: &quot;{i.notes}&quot;</div>
-                    )}
+                    </div>
+                    <span className="font-semibold text-brand-dark-blue flex-shrink-0">
+                      Rp {(i.price * i.quantity).toLocaleString("id-ID")}
+                    </span>
                   </div>
-                  <span className="font-semibold text-brand-dark-blue flex-shrink-0">
-                    Rp {(i.price * i.quantity).toLocaleString("id-ID")}
-                  </span>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             <div className="flex justify-between items-center py-1.5 text-sm font-nunito">
@@ -566,20 +607,44 @@ export default function CheckoutPage() {
               </div>
             )}
 
-            <p className="text-[11px] text-gray-400 font-nunito mt-3 mb-6">
-              *Dengan menekan tombol di bawah, pesanan akan tersimpan di sistem database kami dan Anda akan melihat pratinjau pesan WhatsApp untuk konfirmasi ke admin.
+            <p className="text-[11px] text-gray-400 font-nunito mt-3 mb-2 md:mb-6">
+              *Dengan menekan tombol Buat Pesanan, pesanan akan tersimpan di sistem database kami dan Anda akan melihat pratinjau pesan WhatsApp untuk konfirmasi ke admin.
             </p>
 
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-4 rounded-full bg-gradient-to-r from-brand-pink to-brand-pink-light text-white font-nunito font-bold text-base shadow-pink-md hover:shadow-pink-lg active:scale-95 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+              className="hidden md:flex w-full py-4 rounded-full bg-gradient-to-r from-brand-pink to-brand-pink-light text-white font-nunito font-bold text-base shadow-pink-md hover:shadow-pink-lg active:scale-95 transition-all items-center justify-center gap-2 disabled:opacity-50"
             >
               <MessageCircle className="w-5 h-5" />
               <span>{isSubmitting ? "Memproses Pesanan ke Database..." : "Buat Pesanan & Pratinjau WhatsApp"}</span>
             </button>
           </div>
         </form>
+      </div>
+
+      {/* ─── Mobile Sticky Bottom Checkout Bar (Above BottomNav) ─── */}
+      <div className="md:hidden fixed bottom-16 left-0 right-0 z-20 bg-white/95 backdrop-blur-md border-t border-pink-100 shadow-[0_-4px_16px_rgba(255,107,157,0.10)] px-4 py-2.5">
+        <div className="container-brand max-w-2xl flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <span className="text-[10px] text-gray-500 block font-nunito leading-tight">
+              Subtotal (belum ongkir)
+            </span>
+            <span className="font-fredoka text-lg text-brand-pink font-bold leading-tight">
+              Rp {totalPrice.toLocaleString("id-ID")}
+            </span>
+          </div>
+
+          <button
+            type="submit"
+            form="checkout-form"
+            disabled={isSubmitting}
+            className="px-4 py-2.5 rounded-full bg-gradient-to-r from-brand-pink to-brand-pink-light text-white font-nunito font-bold text-xs shadow-pink-md hover:shadow-pink-lg active:scale-95 transition-all flex items-center gap-1.5 whitespace-nowrap flex-shrink-0 disabled:opacity-50"
+          >
+            <MessageCircle className="w-3.5 h-3.5" />
+            <span>{isSubmitting ? "Memproses..." : "Buat Pesanan"}</span>
+          </button>
+        </div>
       </div>
 
       {/* ─── WhatsApp Message Preview Modal (Business Rule) ──────── */}

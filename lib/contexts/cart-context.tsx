@@ -32,6 +32,8 @@ export interface CartItem {
   productId: string;
   /** Display name of the product */
   name: string;
+  /** Primary product image URL */
+  image?: string;
   /** Whether this product uses multi-flavor selection */
   hasFlavorSelection?: boolean;
   /** Structured flavor choices snapshot */

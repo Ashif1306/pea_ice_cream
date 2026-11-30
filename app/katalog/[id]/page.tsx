@@ -160,6 +160,7 @@ export default function ProductDetailPage() {
       const cartItemPayload = {
         productId: product.id,
         name: product.name,
+        image: product.images[0] || "/placeholder-ice-cream.jpg",
         hasFlavorSelection: true,
         flavorChoices: choices,
         flavorChoiceLabel: "Pilihan rasa",
@@ -184,6 +185,7 @@ export default function ProductDetailPage() {
       const standardItemPayload = {
         productId: product.id,
         name: product.name,
+        image: product.images[0] || "/placeholder-ice-cream.jpg",
         hasFlavorSelection: false,
         flavorCombo: [legacyFlavor1 || product.name],
         size: selectedSize,
@@ -235,7 +237,7 @@ export default function ProductDetailPage() {
   }
 
   return (
-    <div className="bg-pink-50/40 min-h-screen py-4 sm:py-8 pb-32 md:pb-16 font-nunito">
+    <div className="bg-pink-50/40 min-h-screen py-4 sm:py-8 pb-36 sm:pb-32 md:pb-16 font-nunito">
       <div className="container-brand max-w-4xl">
         {/* Back navigation */}
         <div className="mb-4">
@@ -250,14 +252,14 @@ export default function ProductDetailPage() {
 
         <div className="bg-white rounded-3xl border border-pink-100 shadow-sm overflow-hidden grid grid-cols-1 md:grid-cols-2">
           {/* ─── Left Column: Product Image & Badges ────────────────── */}
-          <div className="relative aspect-square md:aspect-auto w-full bg-pink-50/60 p-4 sm:p-6 flex items-center justify-center">
-            <div className="relative w-full h-full min-h-[280px] sm:min-h-[380px] rounded-2xl overflow-hidden shadow-sm">
+          <div className="relative w-full bg-gradient-to-b from-pink-50/80 via-white to-pink-50/50 p-4 sm:p-6 flex items-center justify-center">
+            <div className="relative w-full h-[280px] sm:h-[350px] md:h-[400px] rounded-2xl overflow-hidden flex items-center justify-center">
               <Image
                 src={product.images[0] || "/placeholder-ice-cream.jpg"}
                 alt={product.name}
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover"
+                className="object-contain p-2 sm:p-4 drop-shadow-md"
                 priority
               />
               {product.isBestseller && (
