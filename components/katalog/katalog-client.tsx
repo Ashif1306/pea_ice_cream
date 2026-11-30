@@ -7,7 +7,9 @@ import { Product } from "@/lib/dummy-data";
 import { fetchCatalogProducts } from "@/lib/supabase/services/products";
 import { fetchCategories, ProductCategoryItem } from "@/lib/supabase/services/categories";
 import { PRODUCT_CATEGORIES, PRODUCT_CATEGORY_LABELS } from "@/lib/constants";
-import { Search, AlertCircle, ArrowRight } from "lucide-react";
+import { Search, AlertCircle, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+
+const ITEMS_PER_PAGE = 20;
 
 interface KatalogClientProps {
   initialProducts?: Product[];
@@ -24,6 +26,7 @@ export function KatalogClient({
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedFlavor, setSelectedFlavor] = useState<string>("all");
   const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc" | "name">("featured");
+  const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
     // Background revalidation
@@ -93,6 +96,23 @@ export function KatalogClient({
       return (b.isBestseller ? 1 : 0) - (a.isBestseller ? 1 : 0);
     });
   }, [products, searchQuery, selectedCategory, selectedFlavor, sortBy]);
+
+  // Reset to page 1 when filters/search/sort change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, selectedCategory, selectedFlavor, sortBy]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedProducts = useMemo(() => {
+    const start = (safePage - 1) * ITEMS_PER_PAGE;
+    return filteredProducts.slice(start, start + ITEMS_PER_PAGE);
+  }, [filteredProducts, safePage]);
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <div className="container-brand py-6 sm:py-10 pb-28 md:pb-16">
@@ -237,8 +257,9 @@ export function KatalogClient({
           </button>
         </div>
       ) : (
+        <>
         <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
-          {filteredProducts.map((product) => {
+          {paginatedProducts.map((product) => {
             const hasStock = product.isAvailable;
             const minPrice = product.basePrice || 15000;
             return (
@@ -314,6 +335,56 @@ export function KatalogClient({
             );
           })}
         </div>
+
+        {/* ─── Pagination Controls (Shown if > 20 items) ─────────────── */}
+        {totalPages > 1 && (
+          <div className="mt-8 sm:mt-10 flex flex-col items-center gap-3">
+            <p className="text-xs text-gray-500 font-nunito">
+              Menampilkan {(safePage - 1) * ITEMS_PER_PAGE + 1}–{Math.min(safePage * ITEMS_PER_PAGE, filteredProducts.length)} dari{" "}
+              <strong className="text-brand-dark-blue">{filteredProducts.length}</strong> menu
+            </p>
+
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-center">
+              <button
+                type="button"
+                onClick={() => handlePageChange(Math.max(1, safePage - 1))}
+                disabled={safePage <= 1}
+                className="px-3.5 py-2 rounded-full border border-pink-200 bg-white text-xs font-bold font-nunito text-brand-dark-blue hover:bg-pink-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-1 shadow-xs"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+                <span>Sebelumnya</span>
+              </button>
+
+              {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((pageNum) => (
+                <button
+                  key={pageNum}
+                  type="button"
+                  onClick={() => handlePageChange(pageNum)}
+                  className={`w-9 h-9 rounded-full text-xs font-bold font-nunito transition-all ${
+                    pageNum === safePage
+                      ? "bg-brand-pink text-white shadow-pink-sm"
+                      : "bg-white border border-pink-100 text-brand-dark-blue hover:bg-pink-50"
+                  }`}
+                  aria-label={`Halaman ${pageNum}`}
+                  aria-current={pageNum === safePage ? "page" : undefined}
+                >
+                  {pageNum}
+                </button>
+              ))}
+
+              <button
+                type="button"
+                onClick={() => handlePageChange(Math.min(totalPages, safePage + 1))}
+                disabled={safePage >= totalPages}
+                className="px-3.5 py-2 rounded-full border border-pink-200 bg-white text-xs font-bold font-nunito text-brand-dark-blue hover:bg-pink-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-1 shadow-xs"
+              >
+                <span>Berikutnya</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
+        </>
       )}
     </div>
   );
