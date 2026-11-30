@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyGuestToken } from "@/lib/supabase/guest-token";
 import fs from "fs";
 import path from "path";
@@ -66,7 +67,8 @@ export async function GET(
       );
     }
 
-    if (!supabase) {
+    const dbClient = createAdminClient() || supabase;
+    if (!dbClient) {
       const fallbackOrder = getFallbackOrder(ref);
       if (fallbackOrder) {
         return NextResponse.json({ success: true, order: fallbackOrder });
@@ -78,7 +80,7 @@ export async function GET(
     }
 
     // Fetch order details from Supabase
-    const { data: order, error: orderError } = await supabase
+    const { data: order, error: orderError } = await dbClient
       .from("orders")
       .select(`
         *,

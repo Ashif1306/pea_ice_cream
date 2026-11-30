@@ -42,6 +42,7 @@ export default function OrderSummaryPage() {
 
         if (res.status === 403) {
           setPrivacyError(data.error || "Akses ditolak: Anda tidak memiliki otorisasi untuk melihat detail pesanan ini.");
+          setIsLoading(false);
           return;
         }
 
@@ -73,6 +74,7 @@ export default function OrderSummaryPage() {
             paymentStatus: o.payment_status,
             createdAt: o.created_at,
           });
+          setIsLoading(false);
           return;
         }
       } catch (err) {
