@@ -1197,9 +1197,6 @@ export default function AdminBannerPage() {
                   >
                     <div className="flex items-center justify-between relative z-10">
                       <div className="max-w-[70%]">
-                        <span className="inline-block px-2 py-0.5 rounded-full bg-white/25 backdrop-blur-xs text-[9px] font-bold text-white mb-1">
-                          {editingBanner.flavorLabel || editingBanner.badge || "Pea Ice Cream"}
-                        </span>
                         <h4 className="font-fredoka text-xs sm:text-sm line-clamp-1 leading-snug drop-shadow-xs">
                           {editingBanner.title || "Kelembutan yang menyatu dengan manis yang pas."}
                         </h4>

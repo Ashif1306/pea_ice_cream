@@ -294,25 +294,6 @@ export function HeroCarousel({ initialBanners }: HeroCarouselProps = {}) {
 
               {/* ════════ SISI KIRI: Area Teks (~48–50%) ════════ */}
               <div className="md:col-span-7 lg:col-span-6 flex flex-col items-center md:items-start text-center md:text-left z-30 order-2 md:order-1">
-                
-                {/* Single Clean Label Pill */}
-                <div className="mb-3 sm:mb-4">
-                  <span className="px-3.5 sm:px-4 py-1.5 rounded-full bg-white/25 backdrop-blur-md text-white text-xs sm:text-sm font-bold font-nunito border border-white/30 shadow-xs inline-flex items-center gap-1.5 transition-all duration-300">
-                    <span>{activeSlide.badge || "Pea Ice Cream"}</span>
-                    {activeSlide.flavorLabel && (
-                      <>
-                        <span className="text-white/60">•</span>
-                        <span
-                          key={`flavor-${activeSlide.id}`}
-                          className="text-brand-yellow font-extrabold animate-in fade-in duration-300"
-                        >
-                          {activeSlide.flavorLabel}
-                        </span>
-                      </>
-                    )}
-                  </span>
-                </div>
-
                 {/* Headline: Kelembutan yang menyatu dengan manis yang pas. */}
                 <h1 className="font-fredoka text-2xl min-[480px]:text-3xl sm:text-3xl md:text-[2rem] lg:text-[2.6rem] xl:text-[3rem] font-bold text-white leading-snug sm:leading-[1.28] md:leading-[1.25] lg:leading-[1.22] tracking-normal mb-3 sm:mb-4 md:mb-4.5 max-w-xl drop-shadow-sm">
                   {activeSlide.title || "Kelembutan yang menyatu dengan manis yang pas."}
